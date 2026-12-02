@@ -126,10 +126,20 @@ Default `uv run pytest` and `uv run invoke test` select offline checks. Selectin
 explicitly also includes live tests. Read the [testing guide](testing.md) and
 [lab setup guide](lab_setup.md) before an authorized live run.
 
-On pushes to `master` and on pull requests, the `Tests` workflow runs `uv sync --locked` and
-`uv run pytest` on each supported Python version, and runs `uv run ruff check pyfortinet tests`
-and `uv run ruff format --check pyfortinet tests` once. It never runs the live tests. A newer push to
-a pull request cancels its superseded run.
+### Continuous integration
+
+The **Tests** workflow (`.github/workflows/tests.yml`) runs on pushes to `master` and on pull requests.
+It has two jobs:
+
+- **Offline tests**: for each supported Python version, runs `uv sync --locked`, then `uv run invoke test`.
+  It runs only the offline unit and loopback transport suites. CI never runs lab tests, which need a
+  FortiManager and `private/lab-config.yml`; run authorized lab checks locally.
+- **Lint**: on Python 3.13, runs `uv sync --locked`, then `uv run invoke lint --all-files`, which runs every
+  hook in `.pre-commit-config.yaml` on all tracked files. A hook that rewrites files, such as
+  `end-of-file-fixer`, fails the job. Run the same command locally before pushing and commit any changes it
+  makes.
+
+A newer push to a pull request cancels its superseded run.
 
 ## Preview and build documentation
 
