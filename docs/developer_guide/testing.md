@@ -63,8 +63,9 @@ uv run invoke lab-test --module async
 baseline/restore procedure. `invoke test` runs offline checks only.
 
 The **Tests** GitHub Actions workflow runs `uv run invoke test` on each Python version in its matrix for
-pushes to `master` and for pull requests. It never selects `tests/lab`. See
-[continuous integration](index.md#continuous_integration) in the developer guide.
+pushes to `master` and for pull requests. It never selects `tests/lab`. A separate job in the same workflow
+runs `uv run invoke lint --all-files`. See [continuous integration](index.md#continuous_integration) in the
+developer guide.
 
 ## Testing config file
 

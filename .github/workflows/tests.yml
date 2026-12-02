@@ -41,3 +41,25 @@ jobs:
       # or `invoke lab-test` here: they need a live FortiManager and private/lab-config.yml.
       - name: Run unit and loopback transport tests
         run: uv run invoke test
+
+  lint:
+    name: Lint (pre-commit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Keep the setup-uv action and uv version in step with the test job and deploy-docs.yml.
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@v9.0.0
+        with:
+          version: "0.9.8"
+          python-version: "3.13"
+          enable-cache: false
+      - name: Install locked dependencies
+        run: uv sync --locked
+      # Runs every hook in .pre-commit-config.yaml on all tracked files. pre-commit downloads the hook
+      # repositories from GitHub on first use. Hooks that rewrite files (such as end-of-file-fixer) fail the job.
+      - name: Run pre-commit on all files
+        run: uv run invoke lint --all-files

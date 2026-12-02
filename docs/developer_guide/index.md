@@ -88,15 +88,24 @@ explicitly also includes live tests. Read the [testing guide](testing.md) and
 ### Continuous integration
 
 The **Tests** workflow (`.github/workflows/tests.yml`) runs on pushes to `master` and on pull requests.
-For each Python version in its matrix it runs `uv sync --locked`, then `uv run invoke test`.
-It runs only the offline unit and loopback transport suites. CI never runs lab tests, which need a
-FortiManager and `private/lab-config.yml`; run authorized lab checks locally. The workflow does not run
-linters, so check changed files locally as described above.
+It has two jobs:
 
-The matrix covers Python 3.9, the `requires-python` minimum in `pyproject.toml`, and Python 3.13 and
+- **Offline tests**: for each Python version in its matrix, runs `uv sync --locked`, then `uv run invoke test`.
+  It runs only the offline unit and loopback transport suites. CI never runs lab tests, which need a
+  FortiManager and `private/lab-config.yml`; run authorized lab checks locally.
+- **Lint**: on Python 3.13, runs `uv sync --locked`, then `uv run invoke lint --all-files`, which runs every
+  hook in `.pre-commit-config.yaml` on all tracked files. A hook that rewrites files, such as
+  `end-of-file-fixer`, fails the job. Run the same command locally before pushing and commit any changes it
+  makes.
+
+The offline-test matrix covers Python 3.9, the `requires-python` minimum in `pyproject.toml`, and Python 3.13 and
 3.14. When the minimum changes, update the matrix too: `tests/unit/common/test_tests_workflow.py`
 fails when the lowest matrix entry differs from `requires-python`. Keep the `astral-sh/setup-uv` action
-and its pinned uv version the same in `tests.yml` and `deploy-docs.yml`.
+and its pinned uv version the same in both `tests.yml` jobs and in `deploy-docs.yml`.
+
+Keep the `rev` of `astral-sh/ruff-pre-commit` in `.pre-commit-config.yaml` equal to the ruff version locked in
+`uv.lock`, so that pre-commit and `uv run ruff` report the same findings. The same test file fails when
+they differ.
 
 ## Preview and build documentation
 
