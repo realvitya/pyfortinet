@@ -82,8 +82,15 @@ of it and list `resolution-markers` at the top of `uv.lock`. Keep one version pe
 add the package to `[tool.uv] constraint-dependencies` in `pyproject.toml`, with a comment naming
 the release and its Python requirement. For example, pymdown-extensions 13 requires Python 3.11.5
 or later, so the lockfile keeps 12.3. These constraints shape `uv.lock` only, not the published
-package metadata. Version caps in `[project]` dependencies, such as `pyresilience<0.6`, can also
-hold a package back; check the new release's changelog before raising a cap.
+package metadata. Upper bounds in `pyproject.toml`, such as `ruamel.yaml~=0.18` or `zensical<0.2`,
+can also hold a package back. Before raising or removing one, read the new release's changelog
+and run the offline suite against it. pyresilience has no upper bound:
+`tests/unit/client/test_transport_resilience.py` exercises its real retry policy, and the suite
+passes with pyresilience 0.4.0 through 0.5.1. Releases before 0.4.0 lack `RetryConfig(ignore_on=...)`.
+
+The workflows pin one exact uv version and one `astral-sh/setup-uv` release. Bump both together
+in every workflow; `tests/unit/common/test_tests_workflow.py` fails if the pins differ. uv 0.13
+writes lockfile revision 5, which older uv releases (checked back to 0.9.8) still read.
 
 Check that every locked package installs from wheels on both platforms. Only pytest-dependency,
 a pure-Python test plugin published as a source distribution, is exempt:

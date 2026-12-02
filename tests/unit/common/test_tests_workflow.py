@@ -36,6 +36,18 @@ def test_matrix_matches_supported_python_versions() -> None:
     assert min(matrix, key=_version_key) == minimum
 
 
+def test_workflows_pin_one_exact_uv_version() -> None:
+    pins = set()
+    for path in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        for job in YAML(typ="safe").load(path)["jobs"].values():
+            for step in job.get("steps", []):
+                if step.get("uses", "").startswith("astral-sh/setup-uv@"):
+                    pins.add((step["uses"], step["with"]["version"]))
+    assert len(pins) == 1, f"bump setup-uv and uv together in every workflow: {sorted(pins)}"
+    ((_, version),) = pins
+    assert re.fullmatch(r"\d+\.\d+\.\d+", version), "pin an exact uv version, not a range or 'latest'"
+
+
 def test_workflow_is_read_only_and_never_selects_lab_tests() -> None:
     workflow = _workflow()
     assert workflow["permissions"] == {"contents": "read"}

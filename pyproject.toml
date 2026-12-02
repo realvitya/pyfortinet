@@ -30,7 +30,9 @@ dependencies = [
     "requests>=2.33.0,<3",
     "ruamel.yaml~=0.18",
     "more-itertools",
-    "pyresilience>=0.4.1,<0.6",
+    # 0.4 adds RetryConfig(ignore_on=...). No upper cap: tests/unit/client/test_transport_resilience.py
+    # exercises the real retry policy, and the offline suite passes on 0.4.0 through 0.5.1.
+    "pyresilience>=0.4.1",
 ]
 
 [project.optional-dependencies]

@@ -42,6 +42,7 @@ uv build                             # local package build (does not publish)
   The ruff hook `rev` in `.pre-commit-config.yaml` matches the ruff version in `uv.lock`; bump them together.
 - CI: `.github/workflows/tests.yml` runs `uv sync --locked` + `uv run pytest` on Python 3.11, 3.12, 3.13 and
   3.14, and both ruff commands above once, on pushes to `master` and on pull requests. It never runs `tests/lab`.
+  Both workflows pin uv 0.13.12 via `astral-sh/setup-uv@v10.4.1`; bump them together (`test_tests_workflow.py`).
 - `pre-commit` (`uv run invoke lint`) also runs pymarkdown (MD line length 120), detect-secrets
   and relint. Markdown files, including this one, must keep lines <= 120 characters (table rows are exempt).
 - Use `uv sync` (not `--locked`) only when intentionally changing dependencies, and commit
