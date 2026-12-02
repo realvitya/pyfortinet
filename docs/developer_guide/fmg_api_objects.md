@@ -77,8 +77,8 @@ precedence. Returned models retain request scope and URL-only parent fields so l
 and refreshes can reach the same resource.
 
 For package-scoped objects, follow `Policy`, whose URL includes `{adom}`, `{pkg}`, and
-`{policy}` and maps the policy selector to `policyid`. Keep `pkg` out of the configuration payload. Do not replace `get_url` with a
-property or assume every route uses a terminal name selector.
+`{policy}` and maps the policy selector to `policyid`. Keep `pkg` out of the configuration payload.
+Do not replace `get_url` with a property or assume every route uses a terminal name selector.
 
 `_version` is descriptive metadata; it does not currently enforce minimum firmware versions.
 

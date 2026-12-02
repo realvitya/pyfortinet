@@ -4,31 +4,32 @@ import functools
 import logging
 import re
 import time
+from collections.abc import Iterator
 from contextlib import contextmanager
 from copy import copy
 from dataclasses import dataclass, field
 from random import randint
-from typing import Any, Callable, Optional, Union, List, Iterator, Type, Dict
+from typing import Any, Callable, Optional, Union
 
 import requests
-from requests.exceptions import ConnectionError
 from more_itertools import first
 from pydantic import SecretStr
+from requests.exceptions import ConnectionError
 
 from pyfortinet.exceptions import (
     FMGAuthenticationException,
     FMGException,
     FMGLockException,
     FMGLockNeededException,
-    FMGTokenException,
     FMGObjectNotExistException,
+    FMGTokenException,
 )
 from pyfortinet.fmg_api import FMGObject
 from pyfortinet.fmg_api._requests import prepare_batch
 from pyfortinet.fmg_api._resilience import request_json, timeout_seconds
 from pyfortinet.fmg_api._responses import login_token, rpc_result, workspace_enabled, workspace_mode
-from pyfortinet.fmg_api.task import Task
 from pyfortinet.fmg_api._tasks import TERMINAL_TASK_STATES, task_from_response, task_id_from_response
+from pyfortinet.fmg_api.task import Task
 from pyfortinet.settings import FMGSettings
 
 logger = logging.getLogger(__name__)
@@ -98,10 +99,7 @@ def lock(func: Callable) -> Callable:
                     args = [kwargs.get("request")]
                     del kwargs["request"]
                 # ensure args[0] is a list of request dict or obj to support multiple request in one API call
-                if isinstance(args[0], list):
-                    args_to_check = args[0]
-                else:
-                    args_to_check = [args[0]]
+                args_to_check = args[0] if isinstance(args[0], list) else [args[0]]
                 for arg in args_to_check:
                     if isinstance(arg, dict):
                         url = arg.get("url")
@@ -137,7 +135,7 @@ class FMGResponse:
         fmg (FMGBase): FMG object tied to this response
     """
 
-    data: Union[Dict[str, str], List[dict], List[FMGObject]] = field(default_factory=dict)  # data got from FMG
+    data: Union[dict[str, str], list[dict], list[FMGObject]] = field(default_factory=dict)  # data got from FMG
     success: bool = False  # True on successful request
     fmg: "FMGBase" = None
 
@@ -453,6 +451,28 @@ class FMGBase:
             raise
         return self
 
+    def _release_workspaces(self, discard_changes: bool) -> Optional[FMGException]:
+        """Commit (unless discarding) and unlock workspaces before logout.
+
+        Returns:
+            The first commit or unlock error, logged here and raised by ``close`` after logout.
+        """
+        workspace_error = None
+        if not (self.discard_on_close or discard_changes):
+            try:
+                responses = self.lock.commit_changes()
+                if any(not response.success for response in responses):
+                    raise FMGLockException("Failed to commit workspace changes")
+            except FMGException as err:
+                workspace_error = err
+                logger.exception("Failed to commit workspace changes")
+        try:
+            self.lock.unlock_adoms()
+        except FMGException as err:
+            workspace_error = workspace_error or err
+            logger.exception("Failed to unlock workspaces")
+        return workspace_error
+
     def close(self, discard_changes: bool = False):
         """close connection"""
         session = self._session
@@ -467,19 +487,7 @@ class FMGBase:
                 "session": self._token.get_secret_value(),
             }
             if self.lock.locked_adoms or self.lock.uses_workspace:
-                if not (self.discard_on_close or discard_changes):
-                    try:
-                        responses = self.lock.commit_changes()
-                        if any(not response.success for response in responses):
-                            raise FMGLockException("Failed to commit workspace changes")
-                    except FMGException as err:
-                        workspace_error = err
-                        logger.exception("Failed to commit workspace changes")
-                try:
-                    self.lock.unlock_adoms()
-                except FMGException as err:
-                    workspace_error = workspace_error or err
-                    logger.exception("Failed to unlock workspaces")
+                workspace_error = self._release_workspaces(discard_changes)
             payload = request_json(session, self._settings, request)
             status = payload.get("result", [{}])[0].get("status", {})
             if status.get("code") != 0:
@@ -650,7 +658,7 @@ class FMGBase:
     @error_handling
     @auth_required
     @lock
-    def add(self, request: Union[dict[str, Any], List[dict[str, Any]]]) -> FMGResponse:
+    def add(self, request: Union[dict[str, Any], list[dict[str, Any]]]) -> FMGResponse:
         """Add operation
 
         Notes:
@@ -704,7 +712,7 @@ class FMGBase:
     @error_handling
     @auth_required
     @lock
-    def update(self, request: Union[dict[str, Any], List[dict[str, Any]]]) -> FMGResponse:
+    def update(self, request: Union[dict[str, Any], list[dict[str, Any]]]) -> FMGResponse:
         """Update operation
 
         Notes:
@@ -758,7 +766,7 @@ class FMGBase:
     @error_handling
     @auth_required
     @lock
-    def set(self, request: Union[dict[str, Any], List[dict[str, Any]]]) -> FMGResponse:
+    def set(self, request: Union[dict[str, Any], list[dict[str, Any]]]) -> FMGResponse:
         """Set operation
 
         Notes:
@@ -812,7 +820,7 @@ class FMGBase:
     @error_handling
     @auth_required
     @lock
-    def delete(self, request: Union[dict[str, Any], List[dict[str, Any]]]) -> FMGResponse:
+    def delete(self, request: Union[dict[str, Any], list[dict[str, Any]]]) -> FMGResponse:
         """Delete operation
 
         Notes:
@@ -880,7 +888,7 @@ class FMGBase:
     @error_handling
     @auth_required
     @lock
-    def clone(self, request: Union[dict[str, Any], List[dict[str, Any]]], create_task: bool = False) -> FMGResponse:
+    def clone(self, request: Union[dict[str, Any], list[dict[str, Any]]], create_task: bool = False) -> FMGResponse:
         """Clone operation
 
         Notes:
