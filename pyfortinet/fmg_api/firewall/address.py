@@ -2,7 +2,7 @@
 
 import builtins
 from ipaddress import IPv4Address, IPv4Interface
-from typing import Optional, Union
+from typing import Union
 
 from more_itertools import first
 from pydantic import AliasChoices, BaseModel, Field, field_serializer, field_validator
@@ -27,9 +27,9 @@ from .types import (
 
 
 class AddressTagging(BaseModel):
-    category: Optional[str] = None
-    name: Optional[str] = None
-    tags: Optional[builtins.list[str]] = None
+    category: str | None = None
+    name: str | None = None
+    tags: builtins.list[str] | None = None
 
 
 class Address(FMGObject):
@@ -86,104 +86,103 @@ class Address(FMGObject):
     """
 
     class AddressList(BaseModel):
-        ip: Optional[str] = None
-        net_id: Optional[str] = Field(
+        ip: str | None = None
+        net_id: str | None = Field(
             None, validation_alias=AliasChoices("net-id", "net_id"), serialization_alias="net-id"
         )
-        obj_id: Optional[str] = Field(
+        obj_id: str | None = Field(
             None, validation_alias=AliasChoices("obj-id", "obj_id"), serialization_alias="obj-id"
         )
 
     _url: str = "/pm/config/{scope}/obj/firewall/address/{address}"
     _master_keys = {"address": "name"}
-    name: Optional[str] = Field(None, max_length=128)
-    allow_routing: Optional[ENABLE_DISABLE] = Field(
+    name: str | None = Field(None, max_length=128)
+    allow_routing: ENABLE_DISABLE | None = Field(
         None, validation_alias=AliasChoices("allow-routing", "allow_routing"), serialization_alias="allow-routing"
     )
-    associated_interface: Optional[Union[str, builtins.list[str]]] = Field(
+    associated_interface: str | builtins.list[str] | None = Field(
         None,
         validation_alias=AliasChoices("associated-interface", "associated_interface"),
         serialization_alias="associated-interface",
     )
-    cache_ttl: Optional[int] = Field(
+    cache_ttl: int | None = Field(
         None, validation_alias=AliasChoices("cache-ttl", "cache_ttl"), serialization_alias="cache-ttl"
     )
-    clearpass_spt: Optional[CLEARPASS_SPT] = Field(
+    clearpass_spt: CLEARPASS_SPT | None = Field(
         None, validation_alias=AliasChoices("clearpass-spt", "clearpass_spt"), serialization_alias="clearpass-spt"
     )
-    color: Optional[int] = None
-    comment: Optional[str] = None
-    country: Optional[str] = None
-    dirty: Optional[DIRTY] = None
-    dynamic_mapping: Optional[Union[builtins.list["Address"], "Address"]] = None
-    end_ip: Optional[str] = Field(None, validation_alias=AliasChoices("end-ip", "end_ip"), serialization_alias="end-ip")
-    epg_name: Optional[str] = Field(
+    color: int | None = None
+    comment: str | None = None
+    country: str | None = None
+    dirty: DIRTY | None = None
+    dynamic_mapping: Union[builtins.list["Address"], "Address"] | None = None
+    end_ip: str | None = Field(None, validation_alias=AliasChoices("end-ip", "end_ip"), serialization_alias="end-ip")
+    epg_name: str | None = Field(
         None, validation_alias=AliasChoices("epg-name", "epg_name"), serialization_alias="epg-name"
     )
-    fabric_object: Optional[ENABLE_DISABLE] = Field(
+    fabric_object: ENABLE_DISABLE | None = Field(
         None, validation_alias=AliasChoices("fabric-object", "fabric_object"), serialization_alias="fabric-object"
     )
-    filter: Optional[str] = None
-    fqdn: Optional[str] = None
-    fsso_group: Optional[builtins.list[str]] = Field(
+    filter: str | None = None
+    fqdn: str | None = None
+    fsso_group: builtins.list[str] | None = Field(
         None, validation_alias=AliasChoices("fsso-group", "fsso_group"), serialization_alias="fsso-group"
     )
-    interface: Optional[str] = None
-    # Unquoted: Python 3.9 leaves strings inside builtins.list[...] unresolved, which breaks subclasses.
-    list: Optional[builtins.list[AddressList]] = None
-    macaddr: Optional[builtins.list[str]] = None
-    node_ip_only: Optional[ENABLE_DISABLE] = Field(
+    interface: str | None = None
+    list: builtins.list["AddressList"] | None = None
+    macaddr: builtins.list[str] | None = None
+    node_ip_only: ENABLE_DISABLE | None = Field(
         None, validation_alias=AliasChoices("node-ip-only", "node_ip_only"), serialization_alias="node-ip-only"
     )
-    obj_id: Optional[str] = Field(None, validation_alias=AliasChoices("obj-id", "obj_id"), serialization_alias="obj-id")
-    obj_tag: Optional[str] = Field(
+    obj_id: str | None = Field(None, validation_alias=AliasChoices("obj-id", "obj_id"), serialization_alias="obj-id")
+    obj_tag: str | None = Field(
         None, validation_alias=AliasChoices("obj-tag", "obj_tag"), serialization_alias="obj-tag"
     )
-    obj_type: Optional[OBJ_TYPE] = Field(
+    obj_type: OBJ_TYPE | None = Field(
         None, validation_alias=AliasChoices("obj-type", "obj_type"), serialization_alias="obj-type"
     )
-    organization: Optional[str] = None
-    policy_group: Optional[str] = Field(
+    organization: str | None = None
+    policy_group: str | None = Field(
         None, validation_alias=AliasChoices("policy-group", "policy_group"), serialization_alias="policy-group"
     )
-    sdn: Optional[str] = None
-    sdn_addr_type: Optional[SDN_ADDR_TYPE] = Field(
+    sdn: str | None = None
+    sdn_addr_type: SDN_ADDR_TYPE | None = Field(
         None, validation_alias=AliasChoices("sdn-addr-type", "sdn_addr_type"), serialization_alias="sdn-addr-type"
     )
-    sdn_tag: Optional[str] = Field(
+    sdn_tag: str | None = Field(
         None, validation_alias=AliasChoices("sdn-tag", "sdn_tag"), serialization_alias="sdn-tag"
     )
-    start_ip: Optional[str] = Field(
+    start_ip: str | None = Field(
         None, validation_alias=AliasChoices("start-ip", "start_ip"), serialization_alias="start-ip"
     )
-    sub_type: Optional[SUB_TYPE] = Field(
+    sub_type: SUB_TYPE | None = Field(
         None, validation_alias=AliasChoices("sub-type", "sub_type"), serialization_alias="sub-type"
     )
-    subnet: Optional[Union[str, builtins.list[str]]] = None
-    subnet_name: Optional[str] = Field(
+    subnet: str | builtins.list[str] | None = None
+    subnet_name: str | None = Field(
         None, validation_alias=AliasChoices("subnet-name", "subnet_name"), serialization_alias="subnet-name"
     )
-    tag_detection_level: Optional[str] = Field(
+    tag_detection_level: str | None = Field(
         None,
         validation_alias=AliasChoices("tag-detection-level", "tag_detection_level"),
         serialization_alias="tag-detection-level",
     )
-    tag_type: Optional[str] = Field(
+    tag_type: str | None = Field(
         None, validation_alias=AliasChoices("tag-type", "tag_type"), serialization_alias="tag-type"
     )
-    tagging: Optional[builtins.list[AddressTagging]] = None
-    tenant: Optional[str] = None
-    type: Optional[ADDRESS_TYPE] = None
-    uuid: Optional[str] = None
-    wildcard: Optional[str] = None
-    wildcard_fqdn: Optional[str] = Field(
+    tagging: builtins.list[AddressTagging] | None = None
+    tenant: str | None = None
+    type: ADDRESS_TYPE | None = None
+    uuid: str | None = None
+    wildcard: str | None = None
+    wildcard_fqdn: str | None = Field(
         None, validation_alias=AliasChoices("wildcard-fqdn", "wildcard_fqdn"), serialization_alias="wildcard-fqdn"
     )
     # Mapping fields
-    global_object: Optional[int] = Field(
+    global_object: int | None = Field(
         None, validation_alias=AliasChoices("global-object", "global_object"), serialization_alias="global-object"
     )
-    mapping__scope: Optional[Union[Union[dict, Scope], builtins.list[Union[dict, Scope]]]] = Field(
+    mapping__scope: dict | Scope | builtins.list[dict | Scope] | None = Field(
         None, validation_alias=AliasChoices("_scope", "mapping__scope"), serialization_alias="_scope"
     )
 
@@ -271,35 +270,35 @@ class Address(FMGObject):
 class AddressGroup(FMGObject):
     _url: str = "/pm/config/{scope}/obj/firewall/addrgrp/{addrgrp}"
     _master_keys: list = {"addrgrp": "name"}
-    allow_routing: Optional[ENABLE_DISABLE] = Field(
+    allow_routing: ENABLE_DISABLE | None = Field(
         None, validation_alias=AliasChoices("allow-routing", "allow_routing"), serialization_alias="allow-routing"
     )
-    category: Optional[ADDRESS_GROUP_CATEGORY] = "default"
-    color: Optional[int] = None
-    comment: Optional[str] = None
-    dynamic_mapping: Optional[Union[builtins.list["AddressGroup"], "AddressGroup"]] = None
-    exclude: Optional[ENABLE_DISABLE] = None
-    exclude_member: Optional[builtins.list[Union[str, Address, "AddressGroup"]]] = Field(
+    category: ADDRESS_GROUP_CATEGORY | None = "default"
+    color: int | None = None
+    comment: str | None = None
+    dynamic_mapping: Union[builtins.list["AddressGroup"], "AddressGroup"] | None = None
+    exclude: ENABLE_DISABLE | None = None
+    exclude_member: builtins.list[Union[str, Address, "AddressGroup"]] | None = Field(
         None,
         max_length=5000,
         validation_alias=AliasChoices("exclude-member", "exclude_member"),
         serialization_alias="exclude-member",
     )
-    fabric_object: Optional[ENABLE_DISABLE] = Field(
+    fabric_object: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("fabric-object", "fabric_object"),
         serialization_alias="fabric-object",
     )
-    member: Optional[builtins.list[Union[str, Address, "AddressGroup"]]] = Field(None, max_length=5000)
-    name: Optional[str] = None
-    tagging: Optional[builtins.list[AddressTagging]] = None
-    type: Optional[ADDRESS_GROUP_TYPE] = "default"
-    uuid: Optional[str] = None
+    member: builtins.list[Union[str, Address, "AddressGroup"]] | None = Field(None, max_length=5000)
+    name: str | None = None
+    tagging: builtins.list[AddressTagging] | None = None
+    type: ADDRESS_GROUP_TYPE | None = "default"
+    uuid: str | None = None
     # Mapping fields
-    global_object: Optional[int] = Field(
+    global_object: int | None = Field(
         None, validation_alias=AliasChoices("global-object", "global_object"), serialization_alias="global-object"
     )
-    mapping__scope: Optional[Union[Union[dict, Scope], builtins.list[Union[dict, Scope]]]] = Field(
+    mapping__scope: dict | Scope | builtins.list[dict | Scope] | None = Field(
         None, validation_alias=AliasChoices("_scope", "mapping__scope"), serialization_alias="_scope"
     )
 

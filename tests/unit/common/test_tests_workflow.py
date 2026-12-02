@@ -1,8 +1,9 @@
-"""The CI workflow must cover the supported Python range, run only offline suites, and lint all files."""
+"""The CI workflow must track the supported Python versions, stay offline, and lint all files."""
 
 import importlib.util
 import re
 import shlex
+import tomllib
 from pathlib import Path
 
 from invoke import MockContext, Result
@@ -19,15 +20,13 @@ def _workflow() -> dict:
     return YAML(typ="safe").load(WORKFLOW)
 
 
-def _version_key(version: str) -> tuple:
+def _project() -> dict:
+    with (ROOT / "pyproject.toml").open("rb") as file:
+        return tomllib.load(file)["project"]
+
+
+def _version_key(version: str) -> tuple[int, ...]:
     return tuple(int(part) for part in version.split("."))
-
-
-def _minimum_python() -> str:
-    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    match = re.search(r'^requires-python\s*=\s*">=\s*(\d+\.\d+)', pyproject, re.MULTILINE)
-    assert match, "requires-python must state a lower bound"
-    return match.group(1)
 
 
 def _invoke_task_command(name: str, **kwargs) -> str:
@@ -39,19 +38,34 @@ def _invoke_task_command(name: str, **kwargs) -> str:
     return context.run.call_args.args[0]
 
 
-def _invoke_test_command() -> str:
-    return _invoke_task_command("test")
-
-
 def _step_using(job: dict, action: str) -> dict:
     return next(step for step in job["steps"] if step.get("uses", "").startswith(f"{action}@"))
 
 
-def test_matrix_covers_minimum_and_a_newer_python() -> None:
-    versions = _workflow()["jobs"]["test"]["strategy"]["matrix"]["python-version"]
-    assert all(isinstance(version, str) for version in versions), "quote versions so 3.10 is not read as 3.1"
-    assert min(versions, key=_version_key) == _minimum_python()
-    assert _version_key(max(versions, key=_version_key)) > _version_key(_minimum_python())
+def test_matrix_matches_supported_python_versions() -> None:
+    project = _project()
+    matrix = _workflow()["jobs"]["test"]["strategy"]["matrix"]["python-version"]
+    assert all(isinstance(version, str) for version in matrix), "quote versions so 3.10 is not read as 3.1"
+    classified = [
+        classifier.rsplit(" :: ", 1)[1]
+        for classifier in project["classifiers"]
+        if re.fullmatch(r"Programming Language :: Python :: 3\.\d+", classifier)
+    ]
+    assert sorted(matrix, key=_version_key) == sorted(classified, key=_version_key)
+    minimum = re.search(r">=\s*(\d+\.\d+)", project["requires-python"]).group(1)
+    assert min(matrix, key=_version_key) == minimum
+
+
+def test_workflows_pin_one_exact_uv_version() -> None:
+    pins = set()
+    for path in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        for job in YAML(typ="safe").load(path)["jobs"].values():
+            for step in job.get("steps", []):
+                if step.get("uses", "").startswith("astral-sh/setup-uv@"):
+                    pins.add((step["uses"], step["with"]["version"]))
+    assert len(pins) == 1, f"bump setup-uv and uv together in every workflow: {sorted(pins)}"
+    ((_, version),) = pins
+    assert re.fullmatch(r"\d+\.\d+\.\d+", version), "pin an exact uv version, not a range or 'latest'"
 
 
 def test_workflow_is_read_only_and_never_selects_lab_tests() -> None:
@@ -59,6 +73,7 @@ def test_workflow_is_read_only_and_never_selects_lab_tests() -> None:
     assert workflow["permissions"] == {"contents": "read"}
     assert workflow["on"]["push"]["branches"] == ["master"]
     assert "pull_request" in workflow["on"]
+    assert workflow["concurrency"]["cancel-in-progress"] == "${{ github.event_name == 'pull_request' }}"
     steps = [step for job in workflow["jobs"].values() for step in job["steps"]]
     commands = [step.get("run", "") for step in steps]
     assert "uv sync --locked" in commands
@@ -71,7 +86,7 @@ def test_workflow_is_read_only_and_never_selects_lab_tests() -> None:
 
 
 def test_invoke_test_default_selects_only_offline_suites() -> None:
-    tokens = shlex.split(_invoke_test_command())
+    tokens = shlex.split(_invoke_task_command("test"))
     targets = {token for token in tokens if token.startswith("tests")}
     assert targets == OFFLINE_SUITES
     assert "--lab_config" not in tokens

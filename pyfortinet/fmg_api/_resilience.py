@@ -2,7 +2,7 @@
 
 import asyncio
 import math
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any
 
 import requests
 from pyresilience import RetryConfig, resilient
@@ -76,7 +76,7 @@ def request_json(session: requests.Session, settings: FMGSettings, request: dict
 
 
 async def async_request_json(
-    session: "aiohttp.ClientSession", settings: FMGSettings, request: dict[str, Any], *, timeout: Optional[float] = None
+    session: "aiohttp.ClientSession", settings: FMGSettings, request: dict[str, Any], *, timeout: float | None = None
 ) -> Any:
     """Send and decode an async request with the same native I/O timeout policy."""
     import aiohttp  # noqa: PLC0415 - optional async dependency

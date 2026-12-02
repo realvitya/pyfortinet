@@ -176,7 +176,7 @@ for the schema-backed firewall objects:
 - `tests/lab/async/objects/test_async_firewall_extended.py`
 
 | Objects | Coverage |
-|---------|----------|
+| --- | --- |
 | ProxyAddress, VIP, IPPool | Add, read, update, refresh, set, delete, verify absence |
 | ProxyAddressGroup | Owned members, add/read, clone, membership update/set, delete |
 | IPPoolGroup | Owned CGN pools, add/read, exclusive-membership clone rejection, update/set, delete |

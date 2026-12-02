@@ -3,7 +3,7 @@
 Static declarations; no private schema file is needed at runtime.
 """
 
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import AliasChoices, Field
 
@@ -17,36 +17,36 @@ class InternetService(FMGObject):
     _url: str = "/pm/config/{scope}/obj/firewall/internet-service"
     _master_keys = {"id": "id"}
 
-    database: Optional[Literal["isdb", "irdb"]] = Field(None)
-    direction: Optional[Literal["src", "dst", "both"]] = Field(None)
-    extra_ip_range_number: Optional[int] = Field(
+    database: Literal["isdb", "irdb"] | None = Field(None)
+    direction: Literal["src", "dst", "both"] | None = Field(None)
+    extra_ip_range_number: int | None = Field(
         None,
         validation_alias=AliasChoices("extra-ip-range-number", "extra_ip_range_number"),
         serialization_alias="extra-ip-range-number",
     )
-    extra_ip6_range_number: Optional[int] = Field(
+    extra_ip6_range_number: int | None = Field(
         None,
         validation_alias=AliasChoices("extra-ip6-range-number", "extra_ip6_range_number"),
         serialization_alias="extra-ip6-range-number",
     )
-    icon_id: Optional[int] = Field(
+    icon_id: int | None = Field(
         None, validation_alias=AliasChoices("icon-id", "icon_id"), serialization_alias="icon-id"
     )
-    id: Optional[int] = Field(None)
-    ip_number: Optional[int] = Field(
+    id: int | None = Field(None)
+    ip_number: int | None = Field(
         None, validation_alias=AliasChoices("ip-number", "ip_number"), serialization_alias="ip-number"
     )
-    ip_range_number: Optional[int] = Field(
+    ip_range_number: int | None = Field(
         None, validation_alias=AliasChoices("ip-range-number", "ip_range_number"), serialization_alias="ip-range-number"
     )
-    ip6_range_number: Optional[int] = Field(
+    ip6_range_number: int | None = Field(
         None,
         validation_alias=AliasChoices("ip6-range-number", "ip6_range_number"),
         serialization_alias="ip6-range-number",
     )
-    name: Optional[str] = Field(None)
-    obsolete: Optional[int] = Field(None)
-    singularity: Optional[int] = Field(None)
+    name: str | None = Field(None)
+    obsolete: int | None = Field(None)
+    singularity: int | None = Field(None)
 
     def get_url(self, method: str = "get") -> str:
         if method not in ("get", "set", "update"):

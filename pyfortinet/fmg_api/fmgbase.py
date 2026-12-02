@@ -4,12 +4,12 @@ import functools
 import logging
 import re
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from copy import copy
 from dataclasses import dataclass, field
 from random import randint
-from typing import Any, Callable, Optional, Union
+from typing import Any, Union
 
 import requests
 from more_itertools import first
@@ -135,7 +135,7 @@ class FMGResponse:
         fmg (FMGBase): FMG object tied to this response
     """
 
-    data: Union[dict[str, str], list[dict], list[FMGObject]] = field(default_factory=dict)  # data got from FMG
+    data: dict[str, str] | list[dict] | list[FMGObject] = field(default_factory=dict)  # data got from FMG
     success: bool = False  # True on successful request
     fmg: "FMGBase" = None
 
@@ -147,7 +147,7 @@ class FMGResponse:
             return iter([self.data])
         return iter(self.data)
 
-    def __getitem__(self, key: Union[int, str, tuple]) -> Union[dict, FMGObject]:
+    def __getitem__(self, key: int | str | tuple) -> dict | FMGObject:
         """Look up a value; unknown model attributes raise AttributeError, unmatched values return None."""
         items = [self.data] if isinstance(self.data, dict) else self.data
         if isinstance(key, int):
@@ -171,7 +171,7 @@ class FMGResponse:
     def __len__(self):
         return len(self.data)
 
-    def first(self) -> Optional[Union[FMGObject, dict]]:
+    def first(self) -> FMGObject | dict | None:
         """Return first data or None if result is empty"""
         if isinstance(self.data, dict):
             if isinstance(self.data.get("data"), list):
@@ -217,7 +217,7 @@ class FMGLockContext:
             self.lock_adoms(*enabled_adoms)
         return self
 
-    def check_mode(self, adom: Optional[str] = None) -> None:
+    def check_mode(self, adom: str | None = None) -> None:
         """Discover the effective workspace mode for the requested or selected ADOM."""
         self._uses_workspace = None
         result = self._fmg.get({"url": "/cli/global/system/global", "fields": ["workspace-mode"]})
@@ -278,7 +278,7 @@ class FMGLockContext:
             raise FMGException(f"Failed to unlock ADOMs: {failed_adoms}")
         return result
 
-    def commit_changes(self, adoms: Optional[list] = None, aux: bool = False) -> list[FMGResponse]:
+    def commit_changes(self, adoms: list | None = None, aux: bool = False) -> list[FMGResponse]:
         """Commit workspace changes in FortiManager's database.
 
         Args:
@@ -340,7 +340,7 @@ class FMGBase:
         ```
     """
 
-    def __init__(self, settings: Optional[FMGSettings] = None, **kwargs):
+    def __init__(self, settings: FMGSettings | None = None, **kwargs):
         """Initializes FMGBase
 
         Args:
@@ -360,8 +360,8 @@ class FMGBase:
         if not settings:
             settings = FMGSettings(**kwargs)
         self._settings = settings
-        self._token: Optional[SecretStr] = None
-        self._session: Optional[requests.Session] = None
+        self._token: SecretStr | None = None
+        self._session: requests.Session | None = None
         self.lock = FMGLockContext(self)
         self._raise_on_error: bool = settings.raise_on_error
         self._id: int = randint(1, 256)  # pick a random id for this session (check logs for a particular session)
@@ -403,7 +403,7 @@ class FMGBase:
         self._raise_on_error = bool(value)
 
     @contextmanager
-    def lock_adom(self, adom: Optional[str] = None, keep_locked: bool = False):
+    def lock_adom(self, adom: str | None = None, keep_locked: bool = False):
         """Locks specified ADOM explicitly
 
         The usual error based locking not always work. For example FMG replies authentication error while running
@@ -451,29 +451,7 @@ class FMGBase:
             raise
         return self
 
-    def _release_workspaces(self, discard_changes: bool) -> Optional[FMGException]:
-        """Commit (unless discarding) and unlock workspaces before logout.
-
-        Returns:
-            The first commit or unlock error, logged here and raised by ``close`` after logout.
-        """
-        workspace_error = None
-        if not (self.discard_on_close or discard_changes):
-            try:
-                responses = self.lock.commit_changes()
-                if any(not response.success for response in responses):
-                    raise FMGLockException("Failed to commit workspace changes")
-            except FMGException as err:
-                workspace_error = err
-                logger.exception("Failed to commit workspace changes")
-        try:
-            self.lock.unlock_adoms()
-        except FMGException as err:
-            workspace_error = workspace_error or err
-            logger.exception("Failed to unlock workspaces")
-        return workspace_error
-
-    def close(self, discard_changes: bool = False):
+    def close(self, discard_changes: bool = False):  # noqa: PLR0912 - ordered cleanup, each step guarded
         """close connection"""
         session = self._session
         workspace_error = None
@@ -487,7 +465,19 @@ class FMGBase:
                 "session": self._token.get_secret_value(),
             }
             if self.lock.locked_adoms or self.lock.uses_workspace:
-                workspace_error = self._release_workspaces(discard_changes)
+                if not (self.discard_on_close or discard_changes):
+                    try:
+                        responses = self.lock.commit_changes()
+                        if any(not response.success for response in responses):
+                            raise FMGLockException("Failed to commit workspace changes")
+                    except FMGException as err:
+                        workspace_error = err
+                        logger.exception("Failed to commit workspace changes")
+                try:
+                    self.lock.unlock_adoms()
+                except FMGException as err:
+                    workspace_error = workspace_error or err
+                    logger.exception("Failed to unlock workspaces")
             payload = request_json(session, self._settings, request)
             status = payload.get("result", [{}])[0].get("status", {})
             if status.get("code") != 0:
@@ -658,7 +648,7 @@ class FMGBase:
     @error_handling
     @auth_required
     @lock
-    def add(self, request: Union[dict[str, Any], list[dict[str, Any]]]) -> FMGResponse:
+    def add(self, request: dict[str, Any] | list[dict[str, Any]]) -> FMGResponse:
         """Add operation
 
         Notes:
@@ -712,7 +702,7 @@ class FMGBase:
     @error_handling
     @auth_required
     @lock
-    def update(self, request: Union[dict[str, Any], list[dict[str, Any]]]) -> FMGResponse:
+    def update(self, request: dict[str, Any] | list[dict[str, Any]]) -> FMGResponse:
         """Update operation
 
         Notes:
@@ -766,7 +756,7 @@ class FMGBase:
     @error_handling
     @auth_required
     @lock
-    def set(self, request: Union[dict[str, Any], list[dict[str, Any]]]) -> FMGResponse:
+    def set(self, request: dict[str, Any] | list[dict[str, Any]]) -> FMGResponse:
         """Set operation
 
         Notes:
@@ -820,7 +810,7 @@ class FMGBase:
     @error_handling
     @auth_required
     @lock
-    def delete(self, request: Union[dict[str, Any], list[dict[str, Any]]]) -> FMGResponse:
+    def delete(self, request: dict[str, Any] | list[dict[str, Any]]) -> FMGResponse:
         """Delete operation
 
         Notes:
@@ -867,7 +857,7 @@ class FMGBase:
     @error_handling
     @auth_required
     @lock
-    def unset(self, request: Union[dict[str, Any], list[dict[str, Any]]]) -> FMGResponse:
+    def unset(self, request: dict[str, Any] | list[dict[str, Any]]) -> FMGResponse:
         """Unset the tables identified by low-level request dictionaries."""
         request = prepare_batch(request)
         body = {
@@ -888,7 +878,7 @@ class FMGBase:
     @error_handling
     @auth_required
     @lock
-    def clone(self, request: Union[dict[str, Any], list[dict[str, Any]]], create_task: bool = False) -> FMGResponse:
+    def clone(self, request: dict[str, Any] | list[dict[str, Any]], create_task: bool = False) -> FMGResponse:
         """Clone operation
 
         Notes:
@@ -945,11 +935,11 @@ class FMGBase:
 
     def wait_for_task(
         self,
-        task_res: Union[int, FMGResponse],
+        task_res: int | FMGResponse,
         callback: Callable[[int, str], None] = None,
         timeout: int = 60,
         loop_interval: int = 2,
-    ) -> Union[str, None]:
+    ) -> str | None:
         """Poll a FortiManager task until it reaches a terminal state.
 
         Args:

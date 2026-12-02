@@ -191,7 +191,7 @@ def test_context_preserves_original_exception_when_cleanup_fails(client, session
     elif failure == "decode":
         session.post.return_value.json.side_effect = ValueError("invalid JSON")
     elif failure == "timeout":
-        session.post.side_effect = asyncio.TimeoutError() if asynchronous else requests.ReadTimeout()
+        session.post.side_effect = TimeoutError() if asynchronous else requests.ReadTimeout()
     elif failure == "workspace":
         client._settings.discard_on_error = False
         client.lock._uses_workspace = True

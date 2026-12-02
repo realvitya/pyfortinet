@@ -21,18 +21,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The first entry is the supported minimum from requires-python in pyproject.toml.
+        # Keep in step with requires-python and the version classifiers in pyproject.toml.
         # Quote versions so YAML does not read 3.10 as 3.1.
-        python-version: ["3.9", "3.13", "3.14"]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       # Keep the setup-uv action and uv version in step with deploy-docs.yml.
       - name: Install uv and Python
-        uses: astral-sh/setup-uv@v9.0.0
+        uses: astral-sh/setup-uv@v10.4.1
         with:
-          version: "0.9.8"
+          version: "0.13.12"
           python-version: ${{ matrix.python-version }}
           enable-cache: false
       - name: Install locked dependencies
@@ -52,9 +52,9 @@ jobs:
           persist-credentials: false
       # Keep the setup-uv action and uv version in step with the test job and deploy-docs.yml.
       - name: Install uv and Python
-        uses: astral-sh/setup-uv@v9.0.0
+        uses: astral-sh/setup-uv@v10.4.1
         with:
-          version: "0.9.8"
+          version: "0.13.12"
           python-version: "3.13"
           enable-cache: false
       - name: Install locked dependencies

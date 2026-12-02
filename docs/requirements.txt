@@ -1,4 +1,4 @@
-# Documentation tooling only; requires Python 3.11 or later.
+# Documentation tooling only; requires Python 3.11 or later, like the library.
 # uv builds use the locked development group in pyproject.toml.
 zensical>=0.1.1,<0.2
 mkdocstrings-python

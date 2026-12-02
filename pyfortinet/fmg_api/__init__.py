@@ -2,14 +2,14 @@
 
 import re
 from abc import ABC
-from typing import TYPE_CHECKING, Literal, Optional, TypeVar, Union
+from typing import TYPE_CHECKING, Literal, TypeVar
 
 from pydantic import BaseModel
 
 if TYPE_CHECKING:
     from pyfortinet import FMG, AsyncFMG
 
-    AnyFMG = Union[FMG, AsyncFMG]
+    AnyFMG = FMG | AsyncFMG
 from pyfortinet.exceptions import FMGInvalidURL, FMGMissingScopeException, FMGNotAssignedException
 
 GetOption = Literal[
@@ -79,7 +79,7 @@ class FMGBaseObject(BaseModel, ABC):
         return self._scope
 
     @fmg_scope.setter
-    def fmg_scope(self, value: Optional[str] = None):
+    def fmg_scope(self, value: str | None = None):
         if value:
             # if input already in /adom/... then fix it
             self._scope = "global" if value == "global" else f"adom/{value}".replace("adom/adom", "adom")
@@ -101,7 +101,7 @@ class FMGObject(FMGBaseObject, ABC):
         _master_keys (str): attributes which represents unique key in FMG DB for this API class
     """
 
-    _master_keys: Optional[dict[str, str]] = None
+    _master_keys: dict[str, str] | None = None
 
     @property
     def master_keys(self) -> dict[str, str]:

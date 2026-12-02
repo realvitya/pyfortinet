@@ -5,14 +5,14 @@ import functools
 import logging
 import re
 import time
-from collections.abc import Coroutine
+from collections.abc import Callable, Coroutine
 from contextlib import asynccontextmanager, contextmanager
 from contextvars import ContextVar
 from copy import copy
 from dataclasses import dataclass
 from inspect import isawaitable
 from random import randint
-from typing import Any, Callable, Optional, Union
+from typing import Any, Union
 
 from pyfortinet.fmg_api.fmgbase import FMGResponse
 
@@ -145,7 +145,7 @@ class AsyncFMGResponse(FMGResponse):
     fmg: "AsyncFMGBase" = None
 
     async def wait_for_task(
-        self, callback: Callable[[int, str], Optional[Coroutine]] = None, timeout: int = 60, loop_interval: int = 2
+        self, callback: Callable[[int, str], Coroutine | None] = None, timeout: int = 60, loop_interval: int = 2
     ):
         if not self.success or not self.fmg:
             return
@@ -181,7 +181,7 @@ class AsyncFMGLockContext:
             await self.lock_adoms(*enabled_adoms)
         return self
 
-    async def check_mode(self, adom: Optional[str] = None) -> None:
+    async def check_mode(self, adom: str | None = None) -> None:
         """Discover the effective workspace mode for the requested or selected ADOM."""
         self._uses_workspace = None
         result = await self._fmg.get({"url": "/cli/global/system/global", "fields": ["workspace-mode"]})
@@ -242,7 +242,7 @@ class AsyncFMGLockContext:
             raise FMGException(f"Failed to unlock ADOMs: {failed_adoms}")
         return result
 
-    async def commit_changes(self, adoms: Optional[list] = None, aux: bool = False) -> list[AsyncFMGResponse]:
+    async def commit_changes(self, adoms: list | None = None, aux: bool = False) -> list[AsyncFMGResponse]:
         """Commit workspace changes in FortiManager's database.
 
         Args:
@@ -308,7 +308,7 @@ class AsyncFMGBase:
         ```
     """
 
-    def __init__(self, settings: Optional[FMGSettings] = None, **kwargs):
+    def __init__(self, settings: FMGSettings | None = None, **kwargs):
         """Initializes FMGBase
 
         Args:
@@ -332,9 +332,9 @@ class AsyncFMGBase:
         if not settings:
             settings = FMGSettings(**kwargs)
         self._settings = settings
-        self._timeout_override: ContextVar[Optional[float]] = ContextVar("fmg_timeout", default=None)
-        self._token: Optional[SecretStr] = None
-        self._session: Optional[aiohttp.ClientSession] = None
+        self._timeout_override: ContextVar[float | None] = ContextVar("fmg_timeout", default=None)
+        self._token: SecretStr | None = None
+        self._session: aiohttp.ClientSession | None = None
         self.lock = AsyncFMGLockContext(self)
         self._raise_on_error: bool = settings.raise_on_error
         self._id: int = randint(1, 256)  # pick a random id for this session (check logs for a particular session)
@@ -375,7 +375,7 @@ class AsyncFMGBase:
         self._raise_on_error = bool(value)
 
     @asynccontextmanager
-    async def lock_adom(self, adom: Optional[str] = None, keep_locked: bool = False):
+    async def lock_adom(self, adom: str | None = None, keep_locked: bool = False):
         """Locks specified ADOM explicitly
 
         The usual error based locking not always work. For example FMG replies authentication error while running
@@ -421,29 +421,7 @@ class AsyncFMGBase:
             raise
         return self
 
-    async def _release_workspaces(self, discard_changes: bool) -> Optional[FMGException]:
-        """Commit (unless discarding) and unlock workspaces before logout.
-
-        Returns:
-            The first commit or unlock error, logged here and raised by ``close`` after logout.
-        """
-        workspace_error = None
-        if not (self.discard_on_close or discard_changes):
-            try:
-                responses = await self.lock.commit_changes()
-                if any(not response.success for response in responses):
-                    raise FMGLockException("Failed to commit workspace changes")
-            except FMGException as err:
-                workspace_error = err
-                logger.exception("Failed to commit workspace changes")
-        try:
-            await self.lock.unlock_adoms()
-        except FMGException as err:
-            workspace_error = workspace_error or err
-            logger.exception("Failed to unlock workspaces")
-        return workspace_error
-
-    async def close(self, discard_changes: bool = False):
+    async def close(self, discard_changes: bool = False):  # noqa: PLR0912 - ordered cleanup, each step guarded
         """close connection"""
         session = self._session
         workspace_error = None
@@ -457,14 +435,26 @@ class AsyncFMGBase:
                 "session": self._token.get_secret_value(),
             }
             if self.lock.locked_adoms or self.lock.uses_workspace:
-                workspace_error = await self._release_workspaces(discard_changes)
+                if not (self.discard_on_close or discard_changes):
+                    try:
+                        responses = await self.lock.commit_changes()
+                        if any(not response.success for response in responses):
+                            raise FMGLockException("Failed to commit workspace changes")
+                    except FMGException as err:
+                        workspace_error = err
+                        logger.exception("Failed to commit workspace changes")
+                try:
+                    await self.lock.unlock_adoms()
+                except FMGException as err:
+                    workspace_error = workspace_error or err
+                    logger.exception("Failed to unlock workspaces")
             payload = await async_request_json(session, self._settings, request, timeout=self._timeout_override.get())
             status = payload.get("result", [{}])[0].get("status", {})
             if status.get("code") != 0:
                 logger.warning("Logout failed!")
         except aiohttp.ClientConnectionError:
             logger.warning("Logout failed!")
-        except (FMGException, aiohttp.ClientError, asyncio.TimeoutError):
+        except (TimeoutError, FMGException, aiohttp.ClientError):
             if workspace_error is None:
                 raise
             logger.exception("Logout failed after workspace cleanup failed")
@@ -631,7 +621,7 @@ class AsyncFMGBase:
     @error_handling
     @auth_required
     @lock
-    async def add(self, request: Union[dict[str, Any], list[dict[str, Any]]]) -> AsyncFMGResponse:
+    async def add(self, request: dict[str, Any] | list[dict[str, Any]]) -> AsyncFMGResponse:
         """Add operation
 
         Notes:
@@ -688,7 +678,7 @@ class AsyncFMGBase:
     @error_handling
     @auth_required
     @lock
-    async def update(self, request: Union[dict[str, Any], list[dict[str, Any]]]) -> AsyncFMGResponse:
+    async def update(self, request: dict[str, Any] | list[dict[str, Any]]) -> AsyncFMGResponse:
         """Update operation
 
         Notes:
@@ -745,7 +735,7 @@ class AsyncFMGBase:
     @error_handling
     @auth_required
     @lock
-    async def set(self, request: Union[dict[str, Any], list[dict[str, Any]]]) -> AsyncFMGResponse:
+    async def set(self, request: dict[str, Any] | list[dict[str, Any]]) -> AsyncFMGResponse:
         """Set operation
 
         Notes:
@@ -802,7 +792,7 @@ class AsyncFMGBase:
     @error_handling
     @auth_required
     @lock
-    async def delete(self, request: Union[dict[str, Any], list[dict[str, Any]]]) -> AsyncFMGResponse:
+    async def delete(self, request: dict[str, Any] | list[dict[str, Any]]) -> AsyncFMGResponse:
         """Delete operation
 
         Notes:
@@ -852,7 +842,7 @@ class AsyncFMGBase:
     @error_handling
     @auth_required
     @lock
-    async def unset(self, request: Union[dict[str, Any], list[dict[str, Any]]]) -> AsyncFMGResponse:
+    async def unset(self, request: dict[str, Any] | list[dict[str, Any]]) -> AsyncFMGResponse:
         """Unset the tables identified by low-level request dictionaries."""
         request = prepare_batch(request)
         body = {
@@ -874,7 +864,7 @@ class AsyncFMGBase:
     @auth_required
     @lock
     async def clone(
-        self, request: Union[dict[str, Any], list[dict[str, Any]]], create_task: bool = False
+        self, request: dict[str, Any] | list[dict[str, Any]], create_task: bool = False
     ) -> AsyncFMGResponse:
         """Clone operation
 
@@ -935,11 +925,11 @@ class AsyncFMGBase:
 
     async def wait_for_task(
         self,
-        task_res: Union[int, AsyncFMGResponse],
-        callback: Union[Coroutine[Any, Any, None], Callable[[int, str], None]] = None,
+        task_res: int | AsyncFMGResponse,
+        callback: Coroutine[Any, Any, None] | Callable[[int, str], None] = None,
         timeout: int = 60,
         loop_interval: int = 2,
-    ) -> Union[str, None]:
+    ) -> str | None:
         """Poll a FortiManager task until it reaches a terminal state.
 
         Args:

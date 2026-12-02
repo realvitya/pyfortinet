@@ -1,9 +1,8 @@
 """Common objects"""
 
-import operator
 import re
 from copy import deepcopy
-from typing import Literal, Optional, Union
+from typing import Literal, Union
 
 from pydantic.dataclasses import dataclass
 
@@ -18,7 +17,7 @@ class Scope:
     """
 
     name: str
-    vdom: Optional[str] = None
+    vdom: str | None = None
 
 
 """
@@ -80,7 +79,7 @@ class F:
     negate: bool = False
     source: str = ""
     op: str = ""
-    targets: Union[list[Union[int, str]], Union[int, str]]
+    targets: list[int | str] | int | str
 
     def __init__(self, *, _sep="_", **kwargs):
         """Filter initialization"""
@@ -261,10 +260,10 @@ def find_matching_parenthesis(input_string):
     return pos - 1
 
 
-FILTER_TYPE = Union[F, FilterList, ComplexFilter]
+FILTER_TYPE = F | FilterList | ComplexFilter
 
 
-def text_to_filter(text: str) -> FILTER_TYPE:
+def text_to_filter(text: str) -> FILTER_TYPE:  # noqa: PLR0911, PLR0912 - single-pass filter tokenizer
     """Text to filter object
 
     Format of the text follows the ``OP`` definition!
@@ -318,7 +317,20 @@ def text_to_filter(text: str) -> FILTER_TYPE:
     """
     text = text.strip()
     if text.startswith("("):  # search the end of the ()
-        return _parenthesized_text_to_filter(text)
+        end = find_matching_parenthesis(text)
+        if end is None:
+            raise ValueError(f"Couldn't parse '{text}'!")
+        a = text_to_filter(text[1:end])
+        remaining = text[end + 1 :]
+        if remaining:  # operand should follow
+            op = {"and": "&&", "or": "||", ",": ","}.get(remaining.split()[0])
+            if op is None:
+                raise ValueError(f"Couldn't parse '{text}'!")
+            b = text_to_filter(" ".join(remaining.split()[1:]))
+            # noinspection PyTypeChecker
+            return ComplexFilter(a, op, b)  # treat parentheses as parts of ComplexFilter
+        else:  # no operand found, end of input
+            return a
 
     while text:
         # search F tokens
@@ -336,48 +348,25 @@ def text_to_filter(text: str) -> FILTER_TYPE:
         # search list or complex filter ops
         op_match = re.match(r"(?P<op>and|or|,)\s+", text)
         if op_match:
-            op = TEXT_FILTER_OPS.get(op_match.group("op"))
+            op = {"and": "&&", "or": "||", ",": ","}.get(op_match.group("op"))
         else:
             raise ValueError(f"Couldn't parse '{text}'!")
         text = text[op_match.end() :].strip()
         f_token2 = text_to_filter(text)
-        joined = _join_text_filter(f_token, op, f_token2, text)
-        if joined is not None:
-            return joined
-
-
-TEXT_FILTER_OPS = {"and": "&&", "or": "||", ",": ","}
-
-
-def _parenthesized_text_to_filter(text: str) -> FILTER_TYPE:
-    """Parse text that starts with a parenthesized filter, optionally followed by an operator and more filters"""
-    end = find_matching_parenthesis(text)
-    if end is None:
-        raise ValueError(f"Couldn't parse '{text}'!")
-    a = text_to_filter(text[1:end])
-    remaining = text[end + 1 :]
-    if not remaining:  # no operand found, end of input
-        return a
-    # operand should follow
-    op = TEXT_FILTER_OPS.get(remaining.split()[0])
-    if op is None:
-        raise ValueError(f"Couldn't parse '{text}'!")
-    b = text_to_filter(" ".join(remaining.split()[1:]))
-    # noinspection PyTypeChecker
-    return ComplexFilter(a, op, b)  # treat parentheses as parts of ComplexFilter
-
-
-def _join_text_filter(f_token: F, op: str, f_token2: FILTER_TYPE, text: str) -> Optional[FILTER_TYPE]:
-    """Join a parsed F token with the filter parsed from the rest of the text"""
-    if isinstance(f_token2, FilterList) and f_token2.op == op:
-        join = {",": operator.add, "&&": operator.and_, "||": operator.or_}.get(op)
-        if join is None:
+        if isinstance(f_token2, ComplexFilter):
+            # noinspection PyTypeChecker
+            return ComplexFilter(f_token, op, f_token2)
+        if isinstance(f_token2, FilterList) and f_token2.op == op:
+            if op == ",":
+                return f_token + f_token2
+            elif op == "&&":
+                return f_token & f_token2
+            elif op == "||":
+                return f_token | f_token2
             raise ValueError(f"Couldn't parse '{text}'!")
-        return join(f_token, f_token2)
-    if isinstance(f_token2, (ComplexFilter, FilterList)):
-        # noinspection PyTypeChecker
-        return ComplexFilter(f_token, op, f_token2)
-    if isinstance(f_token2, F):
-        # noinspection PyTypeChecker
-        return FilterList(f_token, f_token2, op=op)
-    return None
+        elif isinstance(f_token2, FilterList):
+            # noinspection PyTypeChecker
+            return ComplexFilter(f_token, op, f_token2)
+        if isinstance(f_token2, F):
+            # noinspection PyTypeChecker
+            return FilterList(f_token, f_token2, op=op)

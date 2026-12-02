@@ -1,6 +1,6 @@
 """Device Manager Command"""
 
-from typing import Literal, Optional, Union
+from typing import Literal
 
 from pydantic import AliasChoices, Field, field_validator, model_validator
 
@@ -46,18 +46,18 @@ class DeviceCommand(Device):
         ha_slave: Optional[List[HASlave]]
     """
 
-    device_action: Optional[DEVICE_ACTION] = Field(
+    device_action: DEVICE_ACTION | None = Field(
         "",
         description="Leave empty for real device!",
         validation_alias=AliasChoices("device action", "device_action"),
         serialization_alias="device action",
     )
-    device_blueprint: Optional[str] = Field(
+    device_blueprint: str | None = Field(
         None,
         validation_alias=AliasChoices("device blueprint", "device_blueprint"),
         serialization_alias="device blueprint",
     )
-    platform_str: Optional[str] = None
+    platform_str: str | None = None
 
 
 class DeviceTask(FMGExecObject):
@@ -77,9 +77,9 @@ class DeviceTask(FMGExecObject):
     action: Literal["add", "del"] = Field("add", exclude=True, validate_default=True)
     # api attributes
     adom: str
-    device: Union[Device, DeviceCommand, str]
+    device: Device | DeviceCommand | str
     flags: list[FLAGS] = ["create_task", "non-blocking"]
-    groups: Optional[list[Scope]] = None
+    groups: list[Scope] | None = None
 
     @field_validator("device", mode="before")
     def ensure_device_type(cls, device):

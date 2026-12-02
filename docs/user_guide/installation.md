@@ -1,6 +1,6 @@
 # Installation
 
-pyfortinet requires Python 3.9 or later and Pydantic 2. Use a virtual environment to keep its
+pyfortinet requires Python 3.11 or later and Pydantic 2. Use a virtual environment to keep its
 dependencies separate from other applications.
 
 ## Install with uv
@@ -55,9 +55,8 @@ uv sync --locked
 uv run invoke docs-serve
 ```
 
-The default development group includes optional client dependencies and, on Python 3.11+,
-the Zensical documentation tools. Building or previewing docs requires Python 3.11+;
-using the library still requires only Python 3.9+.
+The default development group includes optional client dependencies and the Zensical
+documentation tools.
 For a runtime-only source environment, use `uv sync --locked --no-dev`, adding
 `--extra async`, `--extra rich`, or `--extra all` as needed.
 See the [developer guide](../developer_guide/index.md) for contribution checks.

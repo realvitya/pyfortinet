@@ -8,12 +8,17 @@ authors = [ {name = "Viktor Kertesz", email = "vkertesz2@gmail.com"},
 ]
 
 readme = "README.md"
-requires-python = ">=3.9,<4"
+requires-python = ">=3.11,<4"
 classifiers = [
     "License :: OSI Approved :: MIT License",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: System :: Networking",
 ]
 dynamic = ['version', 'description']
@@ -22,12 +27,12 @@ dependencies = [
     "pydantic>2,<3",
     "pydantic-settings",
     "typer",
-    # Requests 2.33 fixes GHSA-gc5v-m9x4-r6x2 but requires Python 3.10+.
-    "requests>=2.32.5,<2.33; python_version < '3.10'",
-    "requests>=2.33.0,<3; python_version >= '3.10'",
+    "requests>=2.33.0,<3",
     "ruamel.yaml~=0.18",
     "more-itertools",
-    "pyresilience>=0.4.1,<0.5",
+    # 0.4 adds RetryConfig(ignore_on=...). No upper cap: tests/unit/client/test_transport_resilience.py
+    # exercises the real retry policy, and the offline suite passes on 0.4.0 through 0.5.1.
+    "pyresilience>=0.4.1",
 ]
 
 [project.optional-dependencies]
@@ -40,9 +45,8 @@ dev = [
     "invoke",
     "pre-commit",
     "ruff",
-    # Documentation builds require Python 3.11+; runtime and other dev tools support 3.9.
-    "zensical>=0.1.1,<0.2; python_version >= '3.11'",
-    "mkdocstrings-python; python_version >= '3.11'",
+    "zensical>=0.1.1,<0.2",
+    "mkdocstrings-python",
     # optional dependencies
     "rich",
     "aiohttp",
@@ -76,12 +80,19 @@ dev = [
     "invoke",
     "pre-commit",
     "ruff",
-    # Documentation builds require Python 3.11+; runtime and other dev tools support 3.9.
-    "zensical>=0.1.1,<0.2; python_version >= '3.11'",
-    "mkdocstrings-python; python_version >= '3.11'",
+    "zensical>=0.1.1,<0.2",
+    "mkdocstrings-python",
     # optional dependencies
     "rich",
     "aiohttp",
+]
+
+[tool.uv]
+# Lock only (not published metadata): keep one version of each package that installs on every
+# supported Python, including 3.11.0. Remove an entry once the minimum Python covers its newer releases.
+constraint-dependencies = [
+    # pymdown-extensions 13 requires Python >=3.11.5 (docs tooling, via zensical and mkdocstrings).
+    "pymdown-extensions<13",
 ]
 
 [tool.flit.module]
@@ -109,7 +120,7 @@ testpaths = [
 # docs: https://docs.astral.sh/ruff
 line-length = 120
 indent-width = 4
-target-version = "py39"
+target-version = "py311"
 extend-exclude = ["private", ".idea", "example", "docs", "site"]
 
 [tool.ruff.format]
@@ -149,4 +160,9 @@ convention = "google"
 [tool.pymarkdown]
 plugins.md013.line_length = 120
 plugins.md013.code_block_line_length = 120
+plugins.md013.tables = false  # table rows cannot wrap
 plugins.md046.enabled = false  # interfere with Note, Tip and similar boxes
+plugins.md051.ignore-pattern-regex = "^$"  # a bare "#" (top of page), as in the README snippet markers
+extensions.markdown-tables.enabled = true  # parse GFM tables as tables, not as long paragraph lines
+extensions.front-matter.enabled = true  # GitHub issue templates start with YAML front matter
+extensions.front-matter.allow_blank_lines = true

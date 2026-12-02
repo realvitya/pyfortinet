@@ -1,7 +1,5 @@
 """FMG API Error Table"""
 
-from typing import Optional, Union
-
 from pyfortinet.exceptions import (
     FMGAuthenticationException,
     FMGDataSrcDuplicateException,
@@ -15,7 +13,7 @@ from pyfortinet.exceptions import (
 )
 
 
-def get_fmg_error(error_code: Union[str, int]) -> Optional[Union[type[FMGException], str]]:
+def get_fmg_error(error_code: str | int) -> type[FMGException] | str | None:
     """FMG API error code lookup
 
     Args:
