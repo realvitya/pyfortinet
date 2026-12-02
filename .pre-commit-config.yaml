@@ -42,8 +42,8 @@ repos:
     rev: v0.9.18
     hooks:
     -   id: pymarkdown
-        # GitHub issue templates must start with YAML front matter, not a heading (MD041).
-        exclude: ^\.github/ISSUE_TEMPLATE/
+        # Skill files and GitHub issue templates start with YAML front matter, not a heading.
+        exclude: ^(\.claude/|\.github/ISSUE_TEMPLATE/)
         args:
             - scan
 
