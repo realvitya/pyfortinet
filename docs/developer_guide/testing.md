@@ -62,6 +62,10 @@ uv run invoke lab-test --module async
 `invoke lab-test --baseline` additionally enables installation scenarios and requires the authorized
 baseline/restore procedure. `invoke test` runs offline checks only.
 
+The **Tests** GitHub Actions workflow runs `uv run invoke test` on each Python version in its matrix for
+pushes to `master` and for pull requests. It never selects `tests/lab`. See
+[continuous integration](index.md#continuous_integration) in the developer guide.
+
 ## Testing config file
 
 Store lab configuration and credentials in the gitignored `private/` directory.
@@ -96,6 +100,12 @@ bare `list[str]` can resolve to the field's `None` default and fail during impor
 `tests/unit/common/test_model_annotations.py` discovers all package models, including nested
 models, and rebuilds validation and serialization schemas. Run it on each supported Python
 version to catch annotation resolution errors across model fields and recursive references.
+CI runs it on each Python version in the **Tests** workflow matrix. To check another supported
+version locally, select it explicitly, for example:
+
+```shell
+uv run --python 3.11 pytest tests/unit/common/test_model_annotations.py
+```
 
 ## Async test event loops
 

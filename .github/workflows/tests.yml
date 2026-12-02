@@ -1,0 +1,43 @@
+name: Tests
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Offline tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The first entry is the supported minimum from requires-python in pyproject.toml.
+        # Quote versions so YAML does not read 3.10 as 3.1.
+        python-version: ["3.9", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Keep the setup-uv action and uv version in step with deploy-docs.yml.
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@v9.0.0
+        with:
+          version: "0.9.8"
+          python-version: ${{ matrix.python-version }}
+          enable-cache: false
+      - name: Install locked dependencies
+        run: uv sync --locked
+      # `invoke test` selects only tests/unit and tests/transport (see tasks.py). Never run tests/lab
+      # or `invoke lab-test` here: they need a live FortiManager and private/lab-config.yml.
+      - name: Run unit and loopback transport tests
+        run: uv run invoke test

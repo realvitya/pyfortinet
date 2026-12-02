@@ -85,6 +85,19 @@ Default `uv run pytest` and `uv run invoke test` select offline checks. Selectin
 explicitly also includes live tests. Read the [testing guide](testing.md) and
 [lab setup guide](lab_setup.md) before an authorized live run.
 
+### Continuous integration
+
+The **Tests** workflow (`.github/workflows/tests.yml`) runs on pushes to `master` and on pull requests.
+For each Python version in its matrix it runs `uv sync --locked`, then `uv run invoke test`.
+It runs only the offline unit and loopback transport suites. CI never runs lab tests, which need a
+FortiManager and `private/lab-config.yml`; run authorized lab checks locally. The workflow does not run
+linters, so check changed files locally as described above.
+
+The matrix covers Python 3.9, the `requires-python` minimum in `pyproject.toml`, and Python 3.13 and
+3.14. When the minimum changes, update the matrix too: `tests/unit/common/test_tests_workflow.py`
+fails when the lowest matrix entry differs from `requires-python`. Keep the `astral-sh/setup-uv` action
+and its pinned uv version the same in `tests.yml` and `deploy-docs.yml`.
+
 ## Preview and build documentation
 
 ```shell
