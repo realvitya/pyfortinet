@@ -1,8 +1,9 @@
 """Common objects"""
 
+import operator
 import re
 from copy import deepcopy
-from typing import Literal, List, Union, Optional
+from typing import Literal, Optional, Union
 
 from pydantic.dataclasses import dataclass
 
@@ -79,12 +80,12 @@ class F:
     negate: bool = False
     source: str = ""
     op: str = ""
-    targets: Union[List[Union[int, str]], Union[int, str]]
+    targets: Union[list[Union[int, str]], Union[int, str]]
 
     def __init__(self, *, _sep="_", **kwargs):
         """Filter initialization"""
         if len(kwargs) > 1:
-            raise ValueError(f"F only accepts one filter condition at a time!")
+            raise ValueError("F only accepts one filter condition at a time!")
         for key, value in kwargs.items():
             if "__" in key:
                 self.source, self.op = key.split("__")
@@ -97,7 +98,7 @@ class F:
             self.source = re.sub(r"(?!^)_", _sep, self.source)
             self.targets = value
 
-    def generate(self) -> List[str]:
+    def generate(self) -> list[str]:
         """Generate API filter list"""
         out = []
         if self.negate:
@@ -115,11 +116,10 @@ class F:
             return other
         if isinstance(other, F):
             return FilterList(self, other, op="&&")
-        if isinstance(other, FilterList):
-            if other.op == "&&":
-                out = deepcopy(other)
-                out.members.insert(0, self)
-                return out
+        if isinstance(other, FilterList) and other.op == "&&":
+            out = deepcopy(other)
+            out.members.insert(0, self)
+            return out
         return ComplexFilter(self, "&&", other)
 
     def __or__(self, other):
@@ -127,11 +127,10 @@ class F:
             return other
         if isinstance(other, F):
             return FilterList(self, other, op="||")
-        if isinstance(other, FilterList):
-            if other.op == "||":
-                out = deepcopy(other)
-                out.members.insert(0, self)
-                return out
+        if isinstance(other, FilterList) and other.op == "||":
+            out = deepcopy(other)
+            out.members.insert(0, self)
+            return out
         return ComplexFilter(self, "||", other)
 
     def __invert__(self):
@@ -192,7 +191,7 @@ class FilterList:
     def __len__(self):
         return len(self.members)
 
-    def generate(self) -> List[List[str]]:
+    def generate(self) -> list[list[str]]:
         """Generate API filter output"""
         if self.op == ",":
             return [member.generate() for member in self.members]
@@ -319,20 +318,7 @@ def text_to_filter(text: str) -> FILTER_TYPE:
     """
     text = text.strip()
     if text.startswith("("):  # search the end of the ()
-        end = find_matching_parenthesis(text)
-        if end is None:
-            raise ValueError(f"Couldn't parse '{text}'!")
-        a = text_to_filter(text[1:end])
-        remaining = text[end + 1 :]
-        if remaining:  # operand should follow
-            op = {"and": "&&", "or": "||", ",": ","}.get(remaining.split()[0])
-            if op is None:
-                raise ValueError(f"Couldn't parse '{text}'!")
-            b = text_to_filter(" ".join(remaining.split()[1:]))
-            # noinspection PyTypeChecker
-            return ComplexFilter(a, op, b)  # treat parentheses as parts of ComplexFilter
-        else:  # no operand found, end of input
-            return a
+        return _parenthesized_text_to_filter(text)
 
     while text:
         # search F tokens
@@ -341,37 +327,57 @@ def text_to_filter(text: str) -> FILTER_TYPE:
         )
         if f_match:
             kwargs = {f"{f_match.group('fname')}__{f_match.group('fop')}": f_match.group("fvalue")}
-            if f_match.group("negate"):
-                f_token = ~F(**kwargs)
-            else:
-                f_token = F(**kwargs)
+            f_token = ~F(**kwargs) if f_match.group("negate") else F(**kwargs)
         else:
             raise ValueError(f"Couldn't parse '{text}'!")
         text = text[f_match.end() :].strip()
         if not text:
             return f_token
         # search list or complex filter ops
-        op_match = re.match(rf"(?P<op>and|or|,)\s+", text)
+        op_match = re.match(r"(?P<op>and|or|,)\s+", text)
         if op_match:
-            op = {"and": "&&", "or": "||", ",": ","}.get(op_match.group("op"))
+            op = TEXT_FILTER_OPS.get(op_match.group("op"))
         else:
             raise ValueError(f"Couldn't parse '{text}'!")
         text = text[op_match.end() :].strip()
         f_token2 = text_to_filter(text)
-        if isinstance(f_token2, ComplexFilter):
-            # noinspection PyTypeChecker
-            return ComplexFilter(f_token, op, f_token2)
-        if isinstance(f_token2, FilterList) and f_token2.op == op:
-            if op == ",":
-                return f_token + f_token2
-            elif op == "&&":
-                return f_token & f_token2
-            elif op == "||":
-                return f_token | f_token2
+        joined = _join_text_filter(f_token, op, f_token2, text)
+        if joined is not None:
+            return joined
+
+
+TEXT_FILTER_OPS = {"and": "&&", "or": "||", ",": ","}
+
+
+def _parenthesized_text_to_filter(text: str) -> FILTER_TYPE:
+    """Parse text that starts with a parenthesized filter, optionally followed by an operator and more filters"""
+    end = find_matching_parenthesis(text)
+    if end is None:
+        raise ValueError(f"Couldn't parse '{text}'!")
+    a = text_to_filter(text[1:end])
+    remaining = text[end + 1 :]
+    if not remaining:  # no operand found, end of input
+        return a
+    # operand should follow
+    op = TEXT_FILTER_OPS.get(remaining.split()[0])
+    if op is None:
+        raise ValueError(f"Couldn't parse '{text}'!")
+    b = text_to_filter(" ".join(remaining.split()[1:]))
+    # noinspection PyTypeChecker
+    return ComplexFilter(a, op, b)  # treat parentheses as parts of ComplexFilter
+
+
+def _join_text_filter(f_token: F, op: str, f_token2: FILTER_TYPE, text: str) -> Optional[FILTER_TYPE]:
+    """Join a parsed F token with the filter parsed from the rest of the text"""
+    if isinstance(f_token2, FilterList) and f_token2.op == op:
+        join = {",": operator.add, "&&": operator.and_, "||": operator.or_}.get(op)
+        if join is None:
             raise ValueError(f"Couldn't parse '{text}'!")
-        elif isinstance(f_token2, FilterList):
-            # noinspection PyTypeChecker
-            return ComplexFilter(f_token, op, f_token2)
-        if isinstance(f_token2, F):
-            # noinspection PyTypeChecker
-            return FilterList(f_token, f_token2, op=op)
+        return join(f_token, f_token2)
+    if isinstance(f_token2, (ComplexFilter, FilterList)):
+        # noinspection PyTypeChecker
+        return ComplexFilter(f_token, op, f_token2)
+    if isinstance(f_token2, F):
+        # noinspection PyTypeChecker
+        return FilterList(f_token, f_token2, op=op)
+    return None

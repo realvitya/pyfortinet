@@ -41,7 +41,6 @@ fmg.add(group)
 
 The reference defines no proxy-address-group dynamic mapping.
 
-
 ## ProxyAddressHeaderGroup
 
 These helper models are embedded in a `ProxyAddress`. Header rows express HTTP header matching;

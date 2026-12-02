@@ -1,6 +1,6 @@
 """Fortinet Policy object"""
 
-from typing import List, Literal, Optional, Union
+from typing import Literal, Optional, Union
 
 from pydantic import AliasChoices, BaseModel, Field, TypeAdapter, field_serializer, field_validator
 
@@ -422,7 +422,7 @@ class Policy(FMGObject):
         serialization_alias="casb-profile",
     )
     comments: Optional[str] = None
-    custom_log_fields: Optional[List[str]] = Field(  # TODO: add LogCustomFields later when implemented
+    custom_log_fields: Optional[list[str]] = Field(  # TODO: add LogCustomFields later when implemented
         None,
         validation_alias=AliasChoices("custom-log-fields", "custom_log_fields"),
         serialization_alias="custom-log-fields",
@@ -480,19 +480,19 @@ class Policy(FMGObject):
         serialization_alias="dnsfilter-profile",
     )
     dsri: Optional[ENABLE_DISABLE] = None
-    dstaddr: Optional[List[Union[str, Address, AddressGroup]]] = None
+    dstaddr: Optional[list[Union[str, Address, AddressGroup]]] = None
     dstaddr_negate: Optional[ENABLE_DISABLE] = Field(
         None,
         validation_alias=AliasChoices("dstaddr-negate", "dstaddr_negate"),
         serialization_alias="dstaddr-negate",
     )
-    dstaddr6: Optional[List[str]] = None  # TODO: add Address6 or AddressGroup6 later when implemented
+    dstaddr6: Optional[list[str]] = None  # TODO: add Address6 or AddressGroup6 later when implemented
     dstaddr6_negate: Optional[ENABLE_DISABLE] = Field(
         None,
         validation_alias=AliasChoices("dstaddr6-negate", "dstaddr6_negate"),
         serialization_alias="dstaddr6-negate",
     )
-    dstintf: Optional[List[str]] = None  # TODO: add Interface later when implemented
+    dstintf: Optional[list[str]] = None  # TODO: add Interface later when implemented
     dynamic_shaping: Optional[ENABLE_DISABLE] = Field(
         None,
         validation_alias=AliasChoices("dynamic-shaping", "dynamic_shaping"),
@@ -524,12 +524,12 @@ class Policy(FMGObject):
         serialization_alias="firewall-session-dirty",
     )
     fixedport: Optional[ENABLE_DISABLE] = None
-    fsso_agent_for_ntlm: Optional[List[str]] = Field(  # TODO: add SSOAgent later when implemented
+    fsso_agent_for_ntlm: Optional[list[str]] = Field(  # TODO: add SSOAgent later when implemented
         None,
         validation_alias=AliasChoices("fsso-agent-for-ntlm", "fsso_agent_for_ntlm"),
         serialization_alias="fsso-agent-for-ntlm",
     )
-    fsso_groups: Optional[List[str]] = Field(  # TODO: add FSSOGroup later when implemented
+    fsso_groups: Optional[list[str]] = Field(  # TODO: add FSSOGroup later when implemented
         None,
         validation_alias=AliasChoices("fsso-groups", "fsso_groups"),
         serialization_alias="fsso-groups",
@@ -549,7 +549,7 @@ class Policy(FMGObject):
         validation_alias=AliasChoices("global-label", "global_label"),
         serialization_alias="global-label",
     )
-    groups: Optional[List[str]] = None  # TODO: add UserGroup later when implemented
+    groups: Optional[list[str]] = None  # TODO: add UserGroup later when implemented
     gtp_profile: Optional[list[str]] = Field(
         None,
         validation_alias=AliasChoices("gtp-profile", "gtp_profile"),
@@ -581,25 +581,25 @@ class Policy(FMGObject):
         validation_alias=AliasChoices("internet-service", "internet_service"),
         serialization_alias="internet-service",
     )
-    internet_service_custom: Optional[List[str]] = Field(
+    internet_service_custom: Optional[list[str]] = Field(
         # TODO: add InternetServiceCustom later when implemented
         None,
         validation_alias=AliasChoices("internet-service-custom", "internet_service_custom"),
         serialization_alias="internet-service-custom",
     )
-    internet_service_custom_group: Optional[List[str]] = Field(
+    internet_service_custom_group: Optional[list[str]] = Field(
         # TODO: add InternetServiceCustomGroup later when implemented
         None,
         validation_alias=AliasChoices("internet-service-custom-group", "internet_service_custom_group"),
         serialization_alias="internet-service-custom-group",
     )
-    internet_service_group: Optional[List[str]] = Field(
+    internet_service_group: Optional[list[str]] = Field(
         # TODO: add InternetServiceGroup later when implemented
         None,
         validation_alias=AliasChoices("internet-service-group", "internet_service_group"),
         serialization_alias="internet-service-group",
     )
-    internet_service_name: Optional[List[str]] = Field(
+    internet_service_name: Optional[list[str]] = Field(
         # TODO: add InternetServiceName later when implemented
         None,
         validation_alias=AliasChoices("internet-service-name", "internet_service_name"),
@@ -615,25 +615,25 @@ class Policy(FMGObject):
         validation_alias=AliasChoices("internet-service-src", "internet_service_src"),
         serialization_alias="internet-service-src",
     )
-    internet_service_src_custom: Optional[List[str]] = Field(
+    internet_service_src_custom: Optional[list[str]] = Field(
         # TODO: add InternetServiceCustom later when implemented
         None,
         validation_alias=AliasChoices("internet-service-src-custom", "internet_service_src_custom"),
         serialization_alias="internet-service-src-custom",
     )
-    internet_service_src_custom_group: Optional[List[str]] = Field(
+    internet_service_src_custom_group: Optional[list[str]] = Field(
         # TODO: add InternetServiceCustomGroup when implemented
         None,
         validation_alias=AliasChoices("internet-service-src-custom-group", "internet_service_src_custom_group"),
         serialization_alias="internet-service-src-custom-group",
     )
-    internet_service_src_group: Optional[List[str]] = Field(
+    internet_service_src_group: Optional[list[str]] = Field(
         # TODO: add InternetServiceGroup when implemented
         None,
         validation_alias=AliasChoices("internet-service-src-group", "internet_service_src_group"),
         serialization_alias="internet-service-src-group",
     )
-    internet_service_src_name: Optional[List[str]] = Field(
+    internet_service_src_name: Optional[list[str]] = Field(
         # TODO: add InternetServiceName later when implemented
         None,
         validation_alias=AliasChoices("internet-service-src-name", "internet_service_src_name"),
@@ -649,25 +649,25 @@ class Policy(FMGObject):
         validation_alias=AliasChoices("internet-service6", "internet_service6"),
         serialization_alias="internet-service6",
     )
-    internet_service6_custom: Optional[List[str]] = Field(
+    internet_service6_custom: Optional[list[str]] = Field(
         # TODO: Define the InternetService6Custom class and replace List[str]
         None,
         validation_alias=AliasChoices("internet-service6-custom", "internet_service6_custom"),
         serialization_alias="internet-service6-custom",
     )
-    internet_service6_custom_group: Optional[List[str]] = Field(
+    internet_service6_custom_group: Optional[list[str]] = Field(
         # TODO: Define the InternetService6CustomGroup class and replace List[str]
         None,
         validation_alias=AliasChoices("internet-service6-custom-group", "internet_service6_custom_group"),
         serialization_alias="internet-service6-custom-group",
     )
-    internet_service6_group: Optional[List[str]] = Field(
+    internet_service6_group: Optional[list[str]] = Field(
         # TODO: Define the InternetService6Group class and replace List[str]
         None,
         validation_alias=AliasChoices("internet-service6-group", "internet_service6_group"),
         serialization_alias="internet-service6-group",
     )
-    internet_service6_name: Optional[List[str]] = Field(
+    internet_service6_name: Optional[list[str]] = Field(
         # TODO: Define the InternetService6Name class and replace List[str]
         None,
         validation_alias=AliasChoices("internet-service6-name", "internet_service6_name"),
@@ -683,25 +683,25 @@ class Policy(FMGObject):
         validation_alias=AliasChoices("internet-service6-src", "internet_service6_src"),
         serialization_alias="internet-service6-src",
     )
-    internet_service6_src_custom: Optional[List[str]] = Field(
+    internet_service6_src_custom: Optional[list[str]] = Field(
         # TODO: Define the InternetService6SrcCustom class and replace List[str]
         None,
         validation_alias=AliasChoices("internet-service6-src-custom", "internet_service6_src_custom"),
         serialization_alias="internet-service6-src-custom",
     )
-    internet_service6_src_custom_group: Optional[List[str]] = Field(
+    internet_service6_src_custom_group: Optional[list[str]] = Field(
         # TODO: Define the InternetService6SrcCustomGroup class and replace List[str]
         None,
         validation_alias=AliasChoices("internet-service6-src-custom-group", "internet_service6_src_custom_group"),
         serialization_alias="internet-service6-src-custom-group",
     )
-    internet_service6_src_group: Optional[List[str]] = Field(
+    internet_service6_src_group: Optional[list[str]] = Field(
         # TODO: Define the InternetService6SrcGroup class and replace List[str]
         None,
         validation_alias=AliasChoices("internet-service6-src-group", "internet_service6_src_group"),
         serialization_alias="internet-service6-src-group",
     )
-    internet_service6_src_name: Optional[List[str]] = Field(
+    internet_service6_src_name: Optional[list[str]] = Field(
         # TODO: Define the InternetService6SrcName class and replace List[str]
         None,
         validation_alias=AliasChoices("internet-service6-src-name", "internet_service6_src_name"),
@@ -750,14 +750,14 @@ class Policy(FMGObject):
     nat46: Optional[ENABLE_DISABLE] = None
     nat64: Optional[ENABLE_DISABLE] = None
     natinbound: Optional[ENABLE_DISABLE] = None
-    natip: Optional[List[Union[str, Address]]] = None
+    natip: Optional[list[Union[str, Address]]] = None
     natoutbound: Optional[ENABLE_DISABLE] = None
     # TODO: Define NetworkServiceDynamic class and use it here instead of List[str]
-    network_service_dynamic: Optional[List[str]] = None
+    network_service_dynamic: Optional[list[str]] = None
     # TODO: Define NetworkServiceSrcDynamic class and use it here instead of List[str]
-    network_service_src_dynamic: Optional[List[str]] = None
+    network_service_src_dynamic: Optional[list[str]] = None
     ntlm: Optional[ENABLE_DISABLE] = None
-    ntlm_enabled_browsers: Optional[List[str]] = Field(
+    ntlm_enabled_browsers: Optional[list[str]] = Field(
         None,
         validation_alias=AliasChoices("ntlm-enabled-browsers", "ntlm_enabled_browsers"),
         serialization_alias="ntlm-enabled-browsers",
@@ -783,14 +783,14 @@ class Policy(FMGObject):
         validation_alias=AliasChoices("pcp-outbound", "pcp_outbound"),
         serialization_alias="pcp-outbound",
     )
-    pcp_poolname: Optional[List[str]] = Field(
+    pcp_poolname: Optional[list[str]] = Field(
         # TODO: Define the PCPPoolName class and use it here instead of List[str]
         None,
         validation_alias=AliasChoices("pcp-poolname", "pcp_poolname"),
         serialization_alias="pcp-poolname",
     )
 
-    per_ip_shaper: Optional[List[str]] = Field(
+    per_ip_shaper: Optional[list[str]] = Field(
         # TODO: Define the PerIPShaper class and use it here instead of str
         None,
         validation_alias=AliasChoices("per-ip-shaper", "per_ip_shaper"),
@@ -832,8 +832,8 @@ class Policy(FMGObject):
         serialization_alias="policy-expiry-date-utc",
     )
     policyid: Optional[int] = None
-    poolname: Optional[List[str]] = None  # TODO: Define the PoolName class and use it here instead of List[str]
-    poolname6: Optional[List[str]] = None  # TODO: Define the PoolName6 class and use it here instead of List[str]
+    poolname: Optional[list[str]] = None  # TODO: Define the PoolName class and use it here instead of List[str]
+    poolname6: Optional[list[str]] = None  # TODO: Define the PoolName6 class and use it here instead of List[str]
     profile_group: Optional[list[str]] = Field(
         # TODO: Define the ProfileGroup class and use it here instead of str
         None,
@@ -861,7 +861,7 @@ class Policy(FMGObject):
         validation_alias=AliasChoices("redirect-url", "redirect_url"),
         serialization_alias="redirect-url",
     )
-    replacemsg_override_group: Optional[List[str]] = Field(
+    replacemsg_override_group: Optional[list[str]] = Field(
         # TODO: Define ReplacemsgOverrideGroup class and use it here instead of str
         None,
         validation_alias=AliasChoices("replacemsg-override-group", "replacemsg_override_group"),
@@ -887,7 +887,7 @@ class Policy(FMGObject):
         validation_alias=AliasChoices("reputation-minimum6", "reputation_minimum6"),
         serialization_alias="reputation-minimum6",
     )
-    rtp_addr: Optional[List[str]] = Field(  # TODO: Define RtpAddr class and use it here instead of List[str]
+    rtp_addr: Optional[list[str]] = Field(  # TODO: Define RtpAddr class and use it here instead of List[str]
         None,
         validation_alias=AliasChoices("rtp-addr", "rtp_addr"),
         serialization_alias="rtp-addr",
@@ -897,7 +897,7 @@ class Policy(FMGObject):
         validation_alias=AliasChoices("rtp-nat", "rtp_nat"),
         serialization_alias="rtp-nat",
     )
-    schedule: Optional[List[str]] = None  # TODO: Define Schedule class and use it here instead of str
+    schedule: Optional[list[str]] = None  # TODO: Define Schedule class and use it here instead of str
     schedule_timeout: Optional[ENABLE_DISABLE] = Field(
         None,
         validation_alias=AliasChoices("schedule-timeout", "schedule_timeout"),
@@ -914,7 +914,7 @@ class Policy(FMGObject):
         validation_alias=AliasChoices("send-deny-packet", "send_deny_packet"),
         serialization_alias="send-deny-packet",
     )
-    service: Optional[List[Union[str, ServiceCustom, ServiceGroup]]] = None
+    service: Optional[list[Union[str, ServiceCustom, ServiceGroup]]] = None
     service_negate: Optional[ENABLE_DISABLE] = Field(
         None,
         validation_alias=AliasChoices("service-negate", "service_negate"),
@@ -925,27 +925,27 @@ class Policy(FMGObject):
         validation_alias=AliasChoices("session-ttl", "session_ttl"),
         serialization_alias="session-ttl",
     )
-    sgt: Optional[List[int]] = None
+    sgt: Optional[list[int]] = None
     sgt_check: Optional[ENABLE_DISABLE] = Field(
         None,
         validation_alias=AliasChoices("sgt-check", "sgt_check"),
         serialization_alias="sgt-check",
     )
     # TODO: Define the SrcVendorMac class and use it here instead of List[str]
-    src_vendor_mac: Optional[List[str]] = None
-    srcaddr: Optional[List[Union[str, Address, AddressGroup]]] = None
+    src_vendor_mac: Optional[list[str]] = None
+    srcaddr: Optional[list[Union[str, Address, AddressGroup]]] = None
     srcaddr_negate: Optional[ENABLE_DISABLE] = Field(
         None,
         validation_alias=AliasChoices("srcaddr-negate", "srcaddr_negate"),
         serialization_alias="srcaddr-negate",
     )
-    srcaddr6: Optional[List[str]] = None  # TODO: Define the SrcAddr6 class and use it here instead of List[str]
+    srcaddr6: Optional[list[str]] = None  # TODO: Define the SrcAddr6 class and use it here instead of List[str]
     srcaddr6_negate: Optional[ENABLE_DISABLE] = Field(
         None,
         validation_alias=AliasChoices("srcaddr6-negate", "srcaddr6_negate"),
         serialization_alias="srcaddr6-negate",
     )
-    srcintf: Optional[List[str]] = None  # TODO: Define the SrcIntf class and use it here instead of List[str]
+    srcintf: Optional[list[str]] = None  # TODO: Define the SrcIntf class and use it here instead of List[str]
     ssh_filter_profile: Optional[list[str]] = Field(
         # TODO: Define the SSHFilterProfile class and use it here instead of str
         None,
@@ -995,19 +995,19 @@ class Policy(FMGObject):
         validation_alias=AliasChoices("tos-negate", "tos_negate"),
         serialization_alias="tos-negate",
     )
-    traffic_shaper: Optional[List[str]] = Field(
+    traffic_shaper: Optional[list[str]] = Field(
         # TODO: Define the TrafficShaper class and use it here instead of str
         None,
         validation_alias=AliasChoices("traffic-shaper", "traffic_shaper"),
         serialization_alias="traffic-shaper",
     )
-    traffic_shaper_reverse: Optional[List[str]] = Field(
+    traffic_shaper_reverse: Optional[list[str]] = Field(
         # TODO: Define the TrafficShaperReverse class and use it here instead of str
         None,
         validation_alias=AliasChoices("traffic-shaper-reverse", "traffic_shaper_reverse"),
         serialization_alias="traffic-shaper-reverse",
     )
-    users: Optional[List[str]] = None  # TODO: Define the Users class and use it here instead of List[str]
+    users: Optional[list[str]] = None  # TODO: Define the Users class and use it here instead of List[str]
     utm_status: Optional[ENABLE_DISABLE] = Field(
         None,
         validation_alias=AliasChoices("utm-status", "utm_status"),
@@ -1083,19 +1083,19 @@ class Policy(FMGObject):
         validation_alias=AliasChoices("ztna-device-ownership", "ztna_device_ownership"),
         serialization_alias="ztna-device-ownership",
     )
-    ztna_ems_tag: Optional[List[str]] = Field(
+    ztna_ems_tag: Optional[list[str]] = Field(
         # TODO: Define the ZtnaEmsTag class and use it here instead of List[str]
         None,
         validation_alias=AliasChoices("ztna-ems-tag", "ztna_ems_tag"),
         serialization_alias="ztna-ems-tag",
     )
-    ztna_ems_tag_secondary: Optional[List[str]] = Field(
+    ztna_ems_tag_secondary: Optional[list[str]] = Field(
         # TODO: Define the ZtnaEmsTag class and use it here instead of List[str]
         None,
         validation_alias=AliasChoices("ztna-ems-tag-secondary", "ztna_ems_tag_secondary"),
         serialization_alias="ztna-ems-tag-secondary",
     )
-    ztna_geo_tag: Optional[List[str]] = Field(
+    ztna_geo_tag: Optional[list[str]] = Field(
         # TODO: Define the ZtnaGeoTag class and use it here instead of List[str]
         None,
         validation_alias=AliasChoices("ztna-geo-tag", "ztna_geo_tag"),
@@ -1224,8 +1224,8 @@ class Policy(FMGObject):
 
     @field_serializer("srcaddr", "dstaddr", "service", when_used="unless-none")
     def member_names_only(
-        self, members: List[Union[str, Address, AddressGroup, ServiceCustom, ServiceGroup]]
-    ) -> List[str]:
+        self, members: list[Union[str, Address, AddressGroup, ServiceCustom, ServiceGroup]]
+    ) -> list[str]:
         """Ensure member names are passed to API as it is expected"""
         serialized = []
         for member in members:

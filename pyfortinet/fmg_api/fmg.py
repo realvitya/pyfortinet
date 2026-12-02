@@ -2,22 +2,19 @@
 
 import logging
 from inspect import isclass
-from typing import TYPE_CHECKING, Optional, Union, Any, Type, List
-
-from more_itertools import first
+from typing import TYPE_CHECKING, Any, Optional, Union
 
 from pyfortinet.exceptions import (
-    FMGException,
-    FMGWrongRequestException,
+    FMGConfigurationException,
     FMGMissingMasterKeyException,
     FMGObjectNotExistException,
-    FMGConfigurationException,
+    FMGWrongRequestException,
 )
-from pyfortinet.fmg_api import FMGObject, FMGExecObject, AnyFMGObject, GetOption
+from pyfortinet.fmg_api import AnyFMGObject, FMGExecObject, FMGObject, GetOption
+from pyfortinet.fmg_api._requests import prepare_batch, prepare_get, prepare_refresh, response_url_fields
+from pyfortinet.fmg_api.common import FILTER_TYPE, ComplexFilter, F, FilterList, text_to_filter
 from pyfortinet.fmg_api.fmgbase import FMGBase, FMGResponse, auth_required, error_handling
 from pyfortinet.settings import FMGSettings
-from pyfortinet.fmg_api.common import FILTER_TYPE, F, text_to_filter, FilterList, ComplexFilter
-from pyfortinet.fmg_api._requests import prepare_batch, prepare_get, prepare_refresh, response_url_fields
 
 if TYPE_CHECKING:
     from pyfortinet.fmg_api.async_fmg import AsyncFMG
@@ -25,7 +22,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 REQUEST_ARG = Union[dict[str, Any], FMGObject]
-MULTI_REQUEST_ARG = Union[REQUEST_ARG, List[REQUEST_ARG]]
+MULTI_REQUEST_ARG = Union[REQUEST_ARG, list[REQUEST_ARG]]
 
 
 class FMG(FMGBase):
@@ -122,14 +119,14 @@ class FMG(FMGBase):
 
     @error_handling
     @auth_required
-    def get(
+    def get(  # noqa: PLR0913, PLR0917 - public API; callers may pass these positionally
         self,
-        request: Union[dict[str, Any], FMGObject, Type[FMGObject]],
+        request: Union[dict[str, Any], FMGObject, type[FMGObject]],
         filters: Union[str, FILTER_TYPE] = None,
         scope: Optional[str] = None,
-        fields: Optional[List[str]] = None,
+        fields: Optional[list[str]] = None,
         loadsub: bool = True,
-        options: Optional[List[GetOption]] = None,
+        options: Optional[list[GetOption]] = None,
     ) -> FMGResponse:
         """Read objects from FortiManager.
 
@@ -360,7 +357,7 @@ class FMG(FMGBase):
                 raise FMGWrongRequestException(result.data[0]["error"])
             return result
 
-    def get_obj(self, obj: Union[Type[FMGObject], Type[FMGExecObject], AnyFMGObject], **kwargs: Any) -> AnyFMGObject:
+    def get_obj(self, obj: Union[type[FMGObject], type[FMGExecObject], AnyFMGObject], **kwargs: Any) -> AnyFMGObject:
         """Construct or bind a local model to this client without an API request.
 
         Args:
@@ -387,7 +384,7 @@ class FMG(FMGBase):
 
         raise TypeError(f"Argument {obj} is not an FMGObject or FMGExecObject type")
 
-    def get_adom_list(self, filters: FILTER_TYPE = None) -> Optional[List[str]]:
+    def get_adom_list(self, filters: FILTER_TYPE = None) -> Optional[list[str]]:
         """Gather adoms from FMG
 
         Args:

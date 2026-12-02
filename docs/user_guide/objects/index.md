@@ -5,7 +5,7 @@ the generated code reference provides their full field lists and docstrings.
 
 | Domain | Classes and workflows |
 | --- | --- |
-| [Firewall objects](../firewall_objects.md) | Addresses, groups, services, security profile groups, proxy objects, VIPs, IP pools |
+| [Firewall objects](../firewall_objects.md) | Addresses, services, security profiles, proxy objects, VIPs, IP pools |
 | [Devices and ADOMs](dvmdb.md) | `ADOM`, `Device`, `VDOM`, nested `HASlave` records |
 | [Policies and packages](policy.md) | `PolicyPackage`, `PackageSettings`, `Policy` |
 | [Normalized interfaces](dynamic.md) | `NormalizedInterface`, nested `DynamicMapping` and `PlatformMapping` |

@@ -129,7 +129,8 @@ class Address(FMGObject):
         None, validation_alias=AliasChoices("fsso-group", "fsso_group"), serialization_alias="fsso-group"
     )
     interface: Optional[str] = None
-    list: Optional[builtins.list["AddressList"]] = None
+    # Unquoted: Python 3.9 leaves strings inside builtins.list[...] unresolved, which breaks subclasses.
+    list: Optional[builtins.list[AddressList]] = None
     macaddr: Optional[builtins.list[str]] = None
     node_ip_only: Optional[ENABLE_DISABLE] = Field(
         None, validation_alias=AliasChoices("node-ip-only", "node_ip_only"), serialization_alias="node-ip-only"

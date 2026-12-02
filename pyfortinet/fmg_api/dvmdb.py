@@ -1,13 +1,11 @@
 """Device DB objects"""
 
-from typing import Literal, Optional, List, Dict, Union
+from typing import Literal, Optional, Union
 
-from pydantic import Field, field_validator, AliasChoices, BaseModel, IPvAnyAddress
+from pydantic import AliasChoices, Field, IPvAnyAddress, field_validator
 
-from pyfortinet.exceptions import FMGException
 from pyfortinet.fmg_api import FMGObject
 from pyfortinet.fmg_api.common import Scope
-
 
 ADOM_FLAGS = Literal[
     "migration",
@@ -129,7 +127,7 @@ class VDOM(FMGObject):
     status: Optional[str] = None
     vdom_type: Optional[VDOM_TYPE] = None
     # extra attributes
-    assignment_info: Optional[List[Dict[str, str]]] = Field(
+    assignment_info: Optional[list[dict[str, str]]] = Field(
         None,
         validation_alias=AliasChoices("assignment info", "assignment_info"),
         serialization_alias="assignment info",
@@ -228,7 +226,7 @@ class Device(FMGObject):
     adm_usr: Optional[str] = Field(None, max_length=36)
     adm_pass: Optional[Union[str, list[str]]] = Field(None, max_length=128)
     app_ver: Optional[str] = Field(None, description="App DB version", exclude=True)
-    assignment_info: Optional[List[Dict[str, str]]] = Field(
+    assignment_info: Optional[list[dict[str, str]]] = Field(
         None,
         validation_alias=AliasChoices("assignment info", "assignment_info"),
         serialization_alias="assignment info",
@@ -262,7 +260,7 @@ class Device(FMGObject):
     sn: Optional[str] = Field(None, description="Serial number")
     # sub objects:
     vdom: Optional[list[VDOM]] = Field(None, exclude=True)
-    ha_slave: Optional[List[HASlave]] = None
+    ha_slave: Optional[list[HASlave]] = None
 
     @field_validator("ip")
     def validate_ip(cls, v):
@@ -343,7 +341,7 @@ class ADOM(FMGObject):
     # API attributes
     create_time: Optional[int] = None
     desc: Optional[str] = None
-    flags: Optional[Union[ADOM_FLAGS, List[ADOM_FLAGS]]] = None
+    flags: Optional[Union[ADOM_FLAGS, list[ADOM_FLAGS]]] = None
     log_db_retention_hours: Optional[int] = None
     log_disk_quota: Optional[int] = None
     log_disk_quota_alert_thres: Optional[int] = None

@@ -62,6 +62,11 @@ uv run invoke lab-test --module async
 `invoke lab-test --baseline` additionally enables installation scenarios and requires the authorized
 baseline/restore procedure. `invoke test` runs offline checks only.
 
+The **Tests** GitHub Actions workflow runs `uv run invoke test` on each Python version in its matrix for
+pushes to `master` and for pull requests. It never selects `tests/lab`. A separate job in the same workflow
+runs `uv run invoke lint --all-files`. See [continuous integration](index.md#continuous_integration) in the
+developer guide.
+
 ## Testing config file
 
 Store lab configuration and credentials in the gitignored `private/` directory.
@@ -96,6 +101,12 @@ bare `list[str]` can resolve to the field's `None` default and fail during impor
 `tests/unit/common/test_model_annotations.py` discovers all package models, including nested
 models, and rebuilds validation and serialization schemas. Run it on each supported Python
 version to catch annotation resolution errors across model fields and recursive references.
+CI runs it on each Python version in the **Tests** workflow matrix. To check another supported
+version locally, select it explicitly, for example:
+
+```shell
+uv run --python 3.11 pytest tests/unit/common/test_model_annotations.py
+```
 
 ## Async test event loops
 
@@ -131,6 +142,7 @@ the remaining resource URLs without printing raw transport exceptions. `lab.wait
 device deletion uses its command API and waits for completion. Workspace discard is an additional safeguard.
 
 The audit found these previous leak paths:
+<!-- pyml disable-num-lines 11 line-length-->
 
 | Tests                              | Previous risk                                                 | Organization now                            |
 |------------------------------------|---------------------------------------------------------------|---------------------------------------------|
@@ -186,7 +198,8 @@ check that specific rejection and verify that no clone was created. FMG 7.6.7 it
 unverified. After authorizing their object writes, run the scenarios serially:
 
 ```powershell
-uv run pytest tests/lab/sync/objects/test_firewall_extended.py tests/lab/async/objects/test_async_firewall_extended.py --lab_config private/lab-config.yml -ra
+uv run pytest tests/lab/sync/objects/test_firewall_extended.py `
+    tests/lab/async/objects/test_async_firewall_extended.py --lab_config private/lab-config.yml -ra
 ```
 
 For collection without a lab connection, add `--collect-only` and use a nonexistent config path.
