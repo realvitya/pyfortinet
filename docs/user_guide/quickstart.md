@@ -1,7 +1,7 @@
 # Quickstart
 
 Use `FMG` to work with FortiManager objects in Python. This example reads firewall addresses;
-it does not change configuration. Python 3.9 or later is required.
+it does not change configuration. Python 3.11 or later is required.
 
 ## Install and configure
 

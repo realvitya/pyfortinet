@@ -11,7 +11,8 @@ polling and typed GET responses. It ships a synchronous client (`FMG`, on `reque
 asynchronous client (`AsyncFMG`, on optional `aiohttp`) with the same object API.
 
 - Package: `pyfortinet` (Flit build, MIT, version in `pyfortinet/__init__.py`), published on PyPI.
-- Python: **3.9 minimum** for the library. Documentation builds need 3.11+.
+- Python: **3.11 minimum**, the oldest maintained CPython branch (end of life 2027-10-01). Policy and the
+  checklist for raising it: "Supported Python versions" in `docs/developer_guide/index.md`.
 - Docs site: <https://realvitya.github.io/pyfortinet/> (sources in `docs/`, built with Zensical).
 - Default branch: `master`.
 
@@ -30,7 +31,8 @@ uv run pytest tests/unit/client/test_batch_requests.py -k name
 uv run ruff check <changed files>
 uv run ruff format --check <changed files>
 uv run invoke --list                 # test, lab-test, lint, docs, docs-serve, build, clean
-uv run invoke docs                   # generate API reference + `zensical build --strict` (Python 3.11+)
+uv run invoke docs                   # generate API reference + `zensical build --strict`
+uv run --isolated --python 3.14 pytest  # offline suite on another interpreter, .venv untouched
 uv build                             # local package build (does not publish)
 ```
 
@@ -116,7 +118,8 @@ pyfortinet/
 - **Sync/async parity is mandatory.** Any behavior change in `fmgbase.py`/`fmg.py` must be mirrored in
   `async_fmgbase.py`/`async_fmg.py`. Put shared logic into the pure helper modules (`_requests.py`,
   `_responses.py`, `_tasks.py`) rather than duplicating it.
-- Python 3.9 syntax: `Optional[X]` / `Union[...]`, no `X | Y`, no `match`. `from __future__` is not used.
+- Minimum Python 3.11: no 3.12+ syntax (PEP 695 `type` aliases or generic class syntax). `from __future__`
+  is not used.
 - Line length 120, double quotes, Google-style docstrings with short runnable examples (docstrings are
   rendered into the API reference by mkdocstrings).
 - Model fields: almost always `Optional[...] = None` so collection GETs, partial replies and partial

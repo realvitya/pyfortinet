@@ -8,12 +8,17 @@ authors = [ {name = "Viktor Kertesz", email = "vkertesz2@gmail.com"},
 ]
 
 readme = "README.md"
-requires-python = ">=3.9,<4"
+requires-python = ">=3.11,<4"
 classifiers = [
     "License :: OSI Approved :: MIT License",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: System :: Networking",
 ]
 dynamic = ['version', 'description']
@@ -22,9 +27,7 @@ dependencies = [
     "pydantic>2,<3",
     "pydantic-settings",
     "typer",
-    # Requests 2.33 fixes GHSA-gc5v-m9x4-r6x2 but requires Python 3.10+.
-    "requests>=2.32.5,<2.33; python_version < '3.10'",
-    "requests>=2.33.0,<3; python_version >= '3.10'",
+    "requests>=2.33.0,<3",
     "ruamel.yaml~=0.18",
     "more-itertools",
     "pyresilience>=0.4.1,<0.5",
@@ -40,9 +43,8 @@ dev = [
     "invoke",
     "pre-commit",
     "ruff",
-    # Documentation builds require Python 3.11+; runtime and other dev tools support 3.9.
-    "zensical>=0.1.1,<0.2; python_version >= '3.11'",
-    "mkdocstrings-python; python_version >= '3.11'",
+    "zensical>=0.1.1,<0.2",
+    "mkdocstrings-python",
     # optional dependencies
     "rich",
     "aiohttp",
@@ -76,9 +78,8 @@ dev = [
     "invoke",
     "pre-commit",
     "ruff",
-    # Documentation builds require Python 3.11+; runtime and other dev tools support 3.9.
-    "zensical>=0.1.1,<0.2; python_version >= '3.11'",
-    "mkdocstrings-python; python_version >= '3.11'",
+    "zensical>=0.1.1,<0.2",
+    "mkdocstrings-python",
     # optional dependencies
     "rich",
     "aiohttp",
@@ -109,7 +110,7 @@ testpaths = [
 # docs: https://docs.astral.sh/ruff
 line-length = 120
 indent-width = 4
-target-version = "py39"
+target-version = "py311"
 extend-exclude = ["private", ".idea", "example", "docs", "site"]
 
 [tool.ruff.format]

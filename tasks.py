@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from typing import Literal
 
-from invoke import Context, Exit, task
+from invoke import Context, task
 
 
 @task()
@@ -34,8 +34,6 @@ def build(cmd):
 
 def _generate_docs(cmd: Context) -> None:
     """Generate reference pages using the same interpreter as Invoke."""
-    if sys.version_info < (3, 11):
-        raise Exit("Documentation builds require Python 3.11 or later; library usage supports Python 3.9.")
     cmd.run(f'"{sys.executable}" docs/gen_ref_pages.py')
 
 

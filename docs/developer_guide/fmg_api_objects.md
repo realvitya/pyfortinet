@@ -77,8 +77,8 @@ precedence. Returned models retain request scope and URL-only parent fields so l
 and refreshes can reach the same resource.
 
 For package-scoped objects, follow `Policy`, whose URL includes `{adom}`, `{pkg}`, and
-`{policy}` and maps the policy selector to `policyid`. Keep `pkg` out of the configuration payload. Do not replace `get_url` with a
-property or assume every route uses a terminal name selector.
+`{policy}` and maps the policy selector to `policyid`. Keep `pkg` out of the configuration payload.
+Do not replace `get_url` with a property or assume every route uses a terminal name selector.
 
 `_version` is descriptive metadata; it does not currently enforce minimum firmware versions.
 
@@ -113,6 +113,6 @@ Use Google-style class and method docstrings with concise, valid examples. Expla
 URL-only fields, supported operations, and relevant serialization behavior. Add user-facing
 workflows to the user guide and schema or firmware verification details to the developer guide.
 
-Run the focused tests, Ruff checks for changed Python files, and `uv run invoke docs` (Python 3.11+).
+Run the focused tests, Ruff checks for changed Python files, and `uv run invoke docs`.
 Document unavailable firmware references or device verification explicitly. Do not claim runtime
 support merely because a schema-backed model validates locally.

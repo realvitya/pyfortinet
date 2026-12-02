@@ -22,7 +22,7 @@ workflow session approval automation are not implemented.
 
 ## Installation
 
-Python 3.9 or later is required.
+Python 3.11 or later is required.
 
 ```shell
 python -m pip install pyfortinet
