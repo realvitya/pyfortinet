@@ -2,30 +2,27 @@
 
 import logging
 from inspect import isclass
-from typing import TYPE_CHECKING, Optional, Union, Any, Type, List
-
-from more_itertools import first
+from typing import TYPE_CHECKING, Any
 
 from pyfortinet.exceptions import (
-    FMGException,
-    FMGWrongRequestException,
+    FMGConfigurationException,
     FMGMissingMasterKeyException,
     FMGObjectNotExistException,
-    FMGConfigurationException,
+    FMGWrongRequestException,
 )
-from pyfortinet.fmg_api import FMGObject, FMGExecObject, AnyFMGObject, GetOption
+from pyfortinet.fmg_api import AnyFMGObject, FMGExecObject, FMGObject, GetOption
+from pyfortinet.fmg_api._requests import prepare_batch, prepare_get, prepare_refresh, response_url_fields
+from pyfortinet.fmg_api.common import FILTER_TYPE, ComplexFilter, F, FilterList, text_to_filter
 from pyfortinet.fmg_api.fmgbase import FMGBase, FMGResponse, auth_required, error_handling
 from pyfortinet.settings import FMGSettings
-from pyfortinet.fmg_api.common import FILTER_TYPE, F, text_to_filter, FilterList, ComplexFilter
-from pyfortinet.fmg_api._requests import prepare_batch, prepare_get, prepare_refresh, response_url_fields
 
 if TYPE_CHECKING:
     from pyfortinet.fmg_api.async_fmg import AsyncFMG
 
 logger = logging.getLogger(__name__)
 
-REQUEST_ARG = Union[dict[str, Any], FMGObject]
-MULTI_REQUEST_ARG = Union[REQUEST_ARG, List[REQUEST_ARG]]
+REQUEST_ARG = dict[str, Any] | FMGObject
+MULTI_REQUEST_ARG = REQUEST_ARG | list[REQUEST_ARG]
 
 
 class FMG(FMGBase):
@@ -39,7 +36,7 @@ class FMG(FMGBase):
     bound by ``as`` for requests; custom synchronous methods are not converted to async.
     """
 
-    def __init__(self, settings: Optional[FMGSettings] = None, **kwargs):
+    def __init__(self, settings: FMGSettings | None = None, **kwargs):
         """Initialize the FortiManager client
 
         Args:
@@ -57,7 +54,7 @@ class FMG(FMGBase):
             discard_on_error (bool): Discard changes when exception occurs (workspace mode)
         """
         super().__init__(settings, **kwargs)
-        self._async_context: Optional[AsyncFMG] = None
+        self._async_context: AsyncFMG | None = None
 
     def _require_sync_mode(self) -> None:
         if self._async_context is not None:
@@ -122,14 +119,14 @@ class FMG(FMGBase):
 
     @error_handling
     @auth_required
-    def get(
+    def get(  # noqa: PLR0913, PLR0917 - public signature; positional callers must keep working
         self,
-        request: Union[dict[str, Any], FMGObject, Type[FMGObject]],
-        filters: Union[str, FILTER_TYPE] = None,
-        scope: Optional[str] = None,
-        fields: Optional[List[str]] = None,
+        request: dict[str, Any] | FMGObject | type[FMGObject],
+        filters: str | FILTER_TYPE = None,
+        scope: str | None = None,
+        fields: list[str] | None = None,
         loadsub: bool = True,
-        options: Optional[List[GetOption]] = None,
+        options: list[GetOption] | None = None,
     ) -> FMGResponse:
         """Read objects from FortiManager.
 
@@ -346,7 +343,7 @@ class FMG(FMGBase):
                 )
             return super().set(request=api_data)
 
-    def exec(self, request: Union[dict[str, Any], FMGExecObject]) -> FMGResponse:
+    def exec(self, request: dict[str, Any] | FMGExecObject) -> FMGResponse:
         """Execute on FMG"""
         if isinstance(request, dict):  # low-level operation
             return super().exec(request)
@@ -360,7 +357,7 @@ class FMG(FMGBase):
                 raise FMGWrongRequestException(result.data[0]["error"])
             return result
 
-    def get_obj(self, obj: Union[Type[FMGObject], Type[FMGExecObject], AnyFMGObject], **kwargs: Any) -> AnyFMGObject:
+    def get_obj(self, obj: type[FMGObject] | type[FMGExecObject] | AnyFMGObject, **kwargs: Any) -> AnyFMGObject:
         """Construct or bind a local model to this client without an API request.
 
         Args:
@@ -387,7 +384,7 @@ class FMG(FMGBase):
 
         raise TypeError(f"Argument {obj} is not an FMGObject or FMGExecObject type")
 
-    def get_adom_list(self, filters: FILTER_TYPE = None) -> Optional[List[str]]:
+    def get_adom_list(self, filters: FILTER_TYPE = None) -> list[str] | None:
         """Gather adoms from FMG
 
         Args:

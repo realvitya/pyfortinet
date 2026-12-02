@@ -1,13 +1,11 @@
 """Device DB objects"""
 
-from typing import Literal, Optional, List, Dict, Union
+from typing import Literal
 
-from pydantic import Field, field_validator, AliasChoices, BaseModel, IPvAnyAddress
+from pydantic import AliasChoices, Field, IPvAnyAddress, field_validator
 
-from pyfortinet.exceptions import FMGException
 from pyfortinet.fmg_api import FMGObject
 from pyfortinet.fmg_api.common import Scope
-
 
 ADOM_FLAGS = Literal[
     "migration",
@@ -120,16 +118,16 @@ class VDOM(FMGObject):
     # URL attributes
     device: str = Field("", exclude=True, description="Assigned device")
     # API attributes
-    name: Optional[str] = None
-    comments: Optional[str] = None
-    meta_fields: Optional[dict[str, str]] = Field(
+    name: str | None = None
+    comments: str | None = None
+    meta_fields: dict[str, str] | None = Field(
         None, validation_alias=AliasChoices("meta fields", "meta_fields"), serialization_alias="meta fields"
     )
-    opmode: Optional[OP_MODE] = None
-    status: Optional[str] = None
-    vdom_type: Optional[VDOM_TYPE] = None
+    opmode: OP_MODE | None = None
+    status: str | None = None
+    vdom_type: VDOM_TYPE | None = None
     # extra attributes
-    assignment_info: Optional[List[Dict[str, str]]] = Field(
+    assignment_info: list[dict[str, str]] | None = Field(
         None,
         validation_alias=AliasChoices("assignment info", "assignment_info"),
         serialization_alias="assignment info",
@@ -225,44 +223,44 @@ class Device(FMGObject):
     # URL attributes
     # device: Optional[str] = Field(None, exclude=True, description="Assigned device")
     # api attributes
-    adm_usr: Optional[str] = Field(None, max_length=36)
-    adm_pass: Optional[Union[str, list[str]]] = Field(None, max_length=128)
-    app_ver: Optional[str] = Field(None, description="App DB version", exclude=True)
-    assignment_info: Optional[List[Dict[str, str]]] = Field(
+    adm_usr: str | None = Field(None, max_length=36)
+    adm_pass: str | list[str] | None = Field(None, max_length=128)
+    app_ver: str | None = Field(None, description="App DB version", exclude=True)
+    assignment_info: list[dict[str, str]] | None = Field(
         None,
         validation_alias=AliasChoices("assignment info", "assignment_info"),
         serialization_alias="assignment info",
         exclude=True,
     )
-    av_ver: Optional[str] = Field(None, description="Anti-Virus DB", exclude=True)
-    checksum: Optional[str] = Field(None, exclude=True)
-    conf_status: Optional[CONF_STATUS] = Field(None, exclude=True)
-    conn_mode: Optional[CONN_MODE] = Field(None, exclude=True)
-    conn_status: Optional[CONN_STATUS] = Field(None, exclude=True)
-    desc: Optional[str] = None
-    ha_group_id: Optional[int] = None
-    ha_group_name: Optional[str] = None
-    hostname: Optional[str] = None
-    ip: Optional[str] = None
-    meta_fields: Optional[dict[str, str]] = Field(
+    av_ver: str | None = Field(None, description="Anti-Virus DB", exclude=True)
+    checksum: str | None = Field(None, exclude=True)
+    conf_status: CONF_STATUS | None = Field(None, exclude=True)
+    conn_mode: CONN_MODE | None = Field(None, exclude=True)
+    conn_status: CONN_STATUS | None = Field(None, exclude=True)
+    desc: str | None = None
+    ha_group_id: int | None = None
+    ha_group_name: str | None = None
+    hostname: str | None = None
+    ip: str | None = None
+    meta_fields: dict[str, str] | None = Field(
         None, validation_alias=AliasChoices("meta fields", "meta_fields"), serialization_alias="meta fields"
     )
-    mgmt_if: Optional[str] = None
-    mgmt_mode: Optional[MGMT_MODE] = None
-    mgmt_uuid: Optional[str] = None
-    mgt_vdom: Optional[str] = None
-    mr: Optional[int] = Field(None, description="Minor release no")
-    name: Optional[str] = Field(None, pattern=r"[\w-]{1,36}")  # master key, mandatory
-    os_type: Optional[OS_TYPE] = None
-    os_ver: Optional[OS_VER] = Field(None, description="Major release no")
-    patch: Optional[int] = Field(None, description="Patch release no")
-    psk: Optional[str] = None
-    version: Optional[int] = None
-    platform_str: Optional[str] = None
-    sn: Optional[str] = Field(None, description="Serial number")
+    mgmt_if: str | None = None
+    mgmt_mode: MGMT_MODE | None = None
+    mgmt_uuid: str | None = None
+    mgt_vdom: str | None = None
+    mr: int | None = Field(None, description="Minor release no")
+    name: str | None = Field(None, pattern=r"[\w-]{1,36}")  # master key, mandatory
+    os_type: OS_TYPE | None = None
+    os_ver: OS_VER | None = Field(None, description="Major release no")
+    patch: int | None = Field(None, description="Patch release no")
+    psk: str | None = None
+    version: int | None = None
+    platform_str: str | None = None
+    sn: str | None = Field(None, description="Serial number")
     # sub objects:
-    vdom: Optional[list[VDOM]] = Field(None, exclude=True)
-    ha_slave: Optional[List[HASlave]] = None
+    vdom: list[VDOM] | None = Field(None, exclude=True)
+    ha_slave: list[HASlave] | None = None
 
     @field_validator("ip")
     def validate_ip(cls, v):
@@ -301,7 +299,7 @@ class Device(FMGObject):
         """ensure using text variant"""
         return CONN_STATUS.__dict__.get("__args__")[v] if isinstance(v, int) else v
 
-    def get_vdom_scope(self, vdom: str) -> Optional[Scope]:
+    def get_vdom_scope(self, vdom: str) -> Scope | None:
         """Get Scope for a VDOM to be used by filters
 
         Returns:
@@ -341,24 +339,24 @@ class ADOM(FMGObject):
     _url = "/dvmdb/adom/{adom}"
     _master_keys = {"adom": "name"}
     # API attributes
-    create_time: Optional[int] = None
-    desc: Optional[str] = None
-    flags: Optional[Union[ADOM_FLAGS, List[ADOM_FLAGS]]] = None
-    log_db_retention_hours: Optional[int] = None
-    log_disk_quota: Optional[int] = None
-    log_disk_quota_alert_thres: Optional[int] = None
-    log_disk_quota_split_ratio: Optional[int] = None
-    log_file_retention_hours: Optional[int] = None
-    meta_fields: Optional[dict[str, str]] = Field(
+    create_time: int | None = None
+    desc: str | None = None
+    flags: ADOM_FLAGS | list[ADOM_FLAGS] | None = None
+    log_db_retention_hours: int | None = None
+    log_disk_quota: int | None = None
+    log_disk_quota_alert_thres: int | None = None
+    log_disk_quota_split_ratio: int | None = None
+    log_file_retention_hours: int | None = None
+    meta_fields: dict[str, str] | None = Field(
         None, validation_alias=AliasChoices("meta fields", "meta_fields"), serialization_alias="meta fields"
     )
-    mig_mr: Optional[int] = None
-    mig_os_ver: Optional[OS_VER] = None
-    mode: Optional[ADOM_MODE] = None
-    mr: Optional[int] = None
-    name: Optional[str] = None
-    os_ver: Optional[OS_VER] = None
-    restricted_prds: Optional[ADOM_RESTRICTED_PRDS] = None
-    state: Optional[int] = None
-    uuid: Optional[str] = None
-    workspace_mode: Optional[int] = None
+    mig_mr: int | None = None
+    mig_os_ver: OS_VER | None = None
+    mode: ADOM_MODE | None = None
+    mr: int | None = None
+    name: str | None = None
+    os_ver: OS_VER | None = None
+    restricted_prds: ADOM_RESTRICTED_PRDS | None = None
+    state: int | None = None
+    uuid: str | None = None
+    workspace_mode: int | None = None

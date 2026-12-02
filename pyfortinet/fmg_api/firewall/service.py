@@ -1,10 +1,9 @@
 """Custom firewall services, port ranges, and service groups."""
 
 import re
-from typing import Optional, Union
+from typing import Self, Union
 
 from pydantic import AliasChoices, BaseModel, Field, field_serializer, field_validator, model_validator
-from typing_extensions import Self
 
 from pyfortinet.fmg_api import FMGObject
 
@@ -14,13 +13,13 @@ from .types import APP_SERVICE_TYPE, CHECK_RESET_RANGE, ENABLE_DISABLE, HELPER, 
 class ServiceCategory(FMGObject):
     _url = "/pm/config/{scope}/obj/firewall/service/category/{category}"
     _master_keys = {"category": "name"}
-    comment: Optional[str] = None
-    fabric_object: Optional[ENABLE_DISABLE] = Field(
+    comment: str | None = None
+    fabric_object: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("fabric-object", "fabric_object"),
         serialization_alias="fabric-object",
     )
-    name: Optional[str] = None
+    name: str | None = None
 
     @field_validator("fabric_object", mode="before")
     def standardize_enabled_disabled(cls, v):
@@ -35,10 +34,10 @@ class PortRange(BaseModel):
     The missing endpoint is normalized to the supplied value.
     """
 
-    source_start: Optional[str] = None
-    source_end: Optional[str] = None
-    destination_start: Optional[str] = None
-    destination_end: Optional[str] = None
+    source_start: str | None = None
+    source_end: str | None = None
+    destination_start: str | None = None
+    destination_end: str | None = None
 
     @model_validator(mode="after")
     def standardize_port_handling(self) -> Self:
@@ -61,7 +60,7 @@ class PortRange(BaseModel):
         return self
 
 
-PORT_RANGE_TYPE = Union[Union[str, PortRange], list[Union[str, PortRange]]]
+PORT_RANGE_TYPE = str | PortRange | list[str | PortRange]
 
 
 class ServiceCustom(FMGObject):
@@ -99,86 +98,86 @@ class ServiceCustom(FMGObject):
 
     _url = "/pm/config/{scope}/obj/firewall/service/custom/{custom}"
     _master_keys = {"custom": "name"}
-    app_category: Optional[list[int]] = Field(
+    app_category: list[int] | None = Field(
         None,
         validation_alias=AliasChoices("app-category", "app_category"),
         serialization_alias="app-category",
     )
-    app_service_type: Optional[APP_SERVICE_TYPE] = Field(
+    app_service_type: APP_SERVICE_TYPE | None = Field(
         None,
         validation_alias=AliasChoices("app-service-type", "app_service_type"),
         serialization_alias="app-service-type",
     )
-    application: Optional[list[int]] = None
-    category: Optional[list[Union[ServiceCategory, str]]] = None
-    check_reset_range: Optional[CHECK_RESET_RANGE] = Field(
+    application: list[int] | None = None
+    category: list[ServiceCategory | str] | None = None
+    check_reset_range: CHECK_RESET_RANGE | None = Field(
         None,
         validation_alias=AliasChoices("check-reset-range", "check_reset_range"),
         serialization_alias="check-reset-range",
     )
-    color: Optional[int] = None
-    comment: Optional[str] = None
-    fabric_object: Optional[ENABLE_DISABLE] = Field(
+    color: int | None = None
+    comment: str | None = None
+    fabric_object: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("fabric-object", "fabric_object"),
         serialization_alias="fabric-object",
     )
-    fqdn: Optional[str] = None
-    helper: Optional[HELPER] = None
-    icmpcode: Optional[int] = None
-    icmptype: Optional[int] = None
-    iprange: Optional[str] = None
-    name: Optional[str] = None
-    protocol: Optional[PROTOCOL] = None
-    protocol_number: Optional[int] = Field(
+    fqdn: str | None = None
+    helper: HELPER | None = None
+    icmpcode: int | None = None
+    icmptype: int | None = None
+    iprange: str | None = None
+    name: str | None = None
+    protocol: PROTOCOL | None = None
+    protocol_number: int | None = Field(
         None,
         validation_alias=AliasChoices("protocol-number", "protocol_number"),
         serialization_alias="protocol-number",
     )
-    proxy: Optional[ENABLE_DISABLE] = None
-    sctp_portrange: Optional[PORT_RANGE_TYPE] = Field(
+    proxy: ENABLE_DISABLE | None = None
+    sctp_portrange: PORT_RANGE_TYPE | None = Field(
         None,
         validation_alias=AliasChoices("sctp-portrange", "sctp_portrange"),
         serialization_alias="sctp-portrange",
     )
-    session_ttl: Optional[str] = Field(
+    session_ttl: str | None = Field(
         None,
         validation_alias=AliasChoices("session-ttl", "session_ttl"),
         serialization_alias="session-ttl",
     )
-    tcp_halfclose_timer: Optional[int] = Field(
+    tcp_halfclose_timer: int | None = Field(
         None,
         validation_alias=AliasChoices("tcp-halfclose-timer", "tcp_halfclose_timer"),
         serialization_alias="tcp-halfclose-timer",
     )
-    tcp_halfopen_timer: Optional[int] = Field(
+    tcp_halfopen_timer: int | None = Field(
         None,
         validation_alias=AliasChoices("tcp-halfopen-timer", "tcp_halfopen_timer"),
         serialization_alias="tcp-halfopen-timer",
     )
-    tcp_portrange: Optional[PORT_RANGE_TYPE] = Field(
+    tcp_portrange: PORT_RANGE_TYPE | None = Field(
         None,
         validation_alias=AliasChoices("tcp-portrange", "tcp_portrange"),
         serialization_alias="tcp-portrange",
     )
-    tcp_rst_timer: Optional[int] = Field(
+    tcp_rst_timer: int | None = Field(
         None, validation_alias=AliasChoices("tcp-rst-timer", "tcp_rst_timer"), serialization_alias="tcp-rst-timer"
     )
-    tcp_timewait_timer: Optional[int] = Field(
+    tcp_timewait_timer: int | None = Field(
         None,
         validation_alias=AliasChoices("tcp-timewait-timer", "tcp_timewait_timer"),
         serialization_alias="tcp-timewait-timer",
     )
-    udp_idle_timer: Optional[int] = Field(
+    udp_idle_timer: int | None = Field(
         None, validation_alias=AliasChoices("udp-idle-timer", "udp_idle_timer"), serialization_alias="udp-idle-timer"
     )
-    udp_portrange: Optional[PORT_RANGE_TYPE] = Field(
+    udp_portrange: PORT_RANGE_TYPE | None = Field(
         None, validation_alias=AliasChoices("udp-portrange", "udp_portrange"), serialization_alias="udp-portrange"
     )
-    visibility: Optional[ENABLE_DISABLE] = None
+    visibility: ENABLE_DISABLE | None = None
 
     @field_serializer("category", when_used="unless-none")
-    def member_names_only(self, categories: list[Union[str, ServiceCategory]]) -> list[str]:
+    def member_names_only(self, categories: list[str | ServiceCategory]) -> list[str]:
         """Ensure member names are passed to API as it is expected"""
         serialized = []
         if not categories:
@@ -222,7 +221,7 @@ class ServiceCustom(FMGObject):
         return serialized
 
     @field_validator("udp_portrange", "tcp_portrange", "sctp_portrange", mode="plain")
-    def ensure_port_ranges(cls, v) -> Optional[list[PortRange]]:
+    def ensure_port_ranges(cls, v) -> list[PortRange] | None:
         """Create PortRange object from string to standardize portrange handling"""
         if v is None:
             return None
@@ -282,16 +281,16 @@ class ServiceGroup(FMGObject):
 
     _url = "/pm/config/{scope}/obj/firewall/service/group/{group}"
     _master_keys = {"group": "name"}
-    color: Optional[int] = None
-    comment: Optional[str] = None
-    fabric_object: Optional[ENABLE_DISABLE] = Field(
+    color: int | None = None
+    comment: str | None = None
+    fabric_object: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("fabric-object", "fabric_object"),
         serialization_alias="fabric-object",
     )
-    member: Optional[list[Union[str, ServiceCustom, "ServiceGroup"]]] = Field(None, max_length=5000)
-    name: Optional[str] = None
-    proxy: Optional[ENABLE_DISABLE] = None
+    member: list[Union[str, ServiceCustom, "ServiceGroup"]] | None = Field(None, max_length=5000)
+    name: str | None = None
+    proxy: ENABLE_DISABLE | None = None
 
     @field_serializer("member", when_used="unless-none")
     def member_names_only(self, members: list[Union[str, ServiceCustom, "ServiceGroup"]]) -> list[str]:

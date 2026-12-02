@@ -1,10 +1,10 @@
 """Task"""
 
-from typing import Literal, Optional, Union, List
+from typing import Literal
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import field_validator
 
-from pyfortinet.fmg_api import FMGExecObject, FMGObject
+from pyfortinet.fmg_api import FMGObject
 
 
 class TaskLineHistory(FMGObject):
@@ -13,7 +13,7 @@ class TaskLineHistory(FMGObject):
     detail: str
     name: str
     percent: int
-    vdom: Optional[str] = None
+    vdom: str | None = None
 
 
 TASK_SRC = Literal[
@@ -60,17 +60,17 @@ TASK_STATE = Literal[
 class TaskLine(FMGObject):
     """Task line object"""
 
-    detail: Optional[str] = None
-    end_tm: Optional[int] = 0
-    err: Optional[int] = 0
-    history: Optional[List[TaskLineHistory]]
-    ip: Optional[str] = None
+    detail: str | None = None
+    end_tm: int | None = 0
+    err: int | None = 0
+    history: list[TaskLineHistory] | None
+    ip: str | None = None
     name: str
-    oid: Optional[int] = 0
-    percent: Optional[int] = 0
-    start_tm: Optional[int] = 0
+    oid: int | None = 0
+    percent: int | None = 0
+    start_tm: int | None = 0
     state: TASK_STATE
-    vdom: Optional[str] = None
+    vdom: str | None = None
 
     @field_validator("state", mode="before")
     def validate_src(cls, v: int) -> TASK_STATE:
@@ -82,22 +82,22 @@ class Task(FMGObject):
 
     _url = "/task/task"
 
-    adom: Optional[int]
-    end_tm: Optional[int]
-    flags: Optional[int]
-    id: Optional[int]
-    line: Optional[List[TaskLine]]
-    num_done: Optional[int] = 0
-    num_err: Optional[int] = 0
-    num_lines: Optional[int] = 0
-    num_warn: Optional[int] = 0
-    percent: Optional[int] = 0
-    pid: Optional[int] = 0
+    adom: int | None
+    end_tm: int | None
+    flags: int | None
+    id: int | None
+    line: list[TaskLine] | None
+    num_done: int | None = 0
+    num_err: int | None = 0
+    num_lines: int | None = 0
+    num_warn: int | None = 0
+    percent: int | None = 0
+    pid: int | None = 0
     src: TASK_SRC = "device manager"
-    start_tm: Optional[int] = 0
+    start_tm: int | None = 0
     state: TASK_STATE = "pending"
     title: str = ""
-    tot_percent: Optional[int] = 0
+    tot_percent: int | None = 0
     user: str = ""
 
     @field_validator("src", mode="before")

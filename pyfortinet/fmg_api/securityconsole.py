@@ -1,8 +1,8 @@
 """Security console API"""
 
-from typing import Optional, Literal, List
+from typing import Literal
 
-from pyfortinet.fmg_api import FMGExecObject, FMGObject
+from pyfortinet.fmg_api import FMGExecObject
 from pyfortinet.fmg_api.common import Scope
 
 INSTALL_DEVICE_FLAGS = Literal["none", "preview", "auto_lock_ws"]
@@ -19,7 +19,7 @@ class InstallDeviceTask(FMGExecObject):
     """
 
     _url = "/securityconsole/install/device"
-    adom: Optional[str] = None
-    dev_rev_comments: Optional[str] = None
-    flags: Optional[List[INSTALL_DEVICE_FLAGS]] = None
-    scope: Optional[List[Scope]] = None
+    adom: str | None = None
+    dev_rev_comments: str | None = None
+    flags: list[INSTALL_DEVICE_FLAGS] | None = None
+    scope: list[Scope] | None = None

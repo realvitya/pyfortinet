@@ -28,17 +28,16 @@ uv sync --locked                     # install project + dev group (editable)
 uv run pytest                        # offline suite: tests/unit + tests/transport (~2300 tests, seconds)
 uv run pytest tests/unit/firewall    # one domain
 uv run pytest tests/unit/client/test_batch_requests.py -k name
-uv run ruff check <changed files>
-uv run ruff format --check <changed files>
+uv run ruff check pyfortinet tests
+uv run ruff format --check pyfortinet tests
 uv run invoke --list                 # test, lab-test, lint, docs, docs-serve, build, clean
 uv run invoke docs                   # generate API reference + `zensical build --strict`
 uv run --isolated --python 3.14 pytest  # offline suite on another interpreter, .venv untouched
 uv build                             # local package build (does not publish)
 ```
 
-- `uv run ruff check pyfortinet` currently reports ~230 **pre-existing** findings (mostly UP006/UP035
-  `List` -> `list` style). Lint only the files you change; do not mass-fix unrelated files in a
-  feature change. Formatting (`ruff format --check`) is clean across the tree and must stay clean.
+- `ruff check` and `ruff format --check` are clean across `pyfortinet` and `tests`; keep them clean.
+  The ruff hook `rev` in `.pre-commit-config.yaml` matches the ruff version in `uv.lock`; bump them together.
 - `pre-commit` (`uv run invoke lint`) also runs pymarkdown (MD line length 120), detect-secrets
   and relint. Markdown files, including this one, must keep lines <= 120 characters.
 - Use `uv sync` (not `--locked`) only when intentionally changing dependencies, and commit
@@ -120,13 +119,16 @@ pyfortinet/
   `_responses.py`, `_tasks.py`) rather than duplicating it.
 - Minimum Python 3.11: no 3.12+ syntax (PEP 695 `type` aliases or generic class syntax). `from __future__`
   is not used.
+- Modern annotations, enforced by Ruff's pyupgrade rules for the `py311` target: `X | None`, `A | B`,
+  `list[str]`, `dict[str, Any]`, `type[X]`, `typing.Self`. `Union[...]` remains only where a member is a
+  quoted forward reference (`Union[str, "ServiceGroup"]`).
 - Line length 120, double quotes, Google-style docstrings with short runnable examples (docstrings are
   rendered into the API reference by mkdocstrings).
-- Model fields: almost always `Optional[...] = None` so collection GETs, partial replies and partial
+- Model fields: almost always `... | None = None` so collection GETs, partial replies and partial
   updates work. Accept both spellings and serialize the API one:
 
   ```python
-  display_name: Optional[str] = Field(
+  display_name: str | None = Field(
       None, validation_alias=AliasChoices("display-name", "display_name"), serialization_alias="display-name"
   )
   ```

@@ -58,7 +58,7 @@ def test_workspace_results_include_all_operations(client, execute, method):
     assert result.success
     assert result.fmg is client
     assert [next(iter(item)) for item in result.data] == ["first", "other"]
-    assert all(item[adom].success for item, adom in zip(result.data, ["first", "other"]))
+    assert all(item[adom].success for item, adom in zip(result.data, ["first", "other"], strict=True))
 
 
 def test_unsuccessful_lock_does_not_mark_adom_locked(client, execute):

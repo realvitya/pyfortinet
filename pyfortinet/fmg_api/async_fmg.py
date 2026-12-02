@@ -2,26 +2,23 @@
 
 import logging
 from inspect import isclass
-from typing import Optional, Union, Any, Type, List, Dict
+from typing import Any
 
-from more_itertools import first
-
-from pyfortinet.fmg_api.async_fmgbase import AsyncFMGBase, AsyncFMGResponse, auth_required, error_handling
 from pyfortinet.exceptions import (
-    FMGException,
-    FMGWrongRequestException,
     FMGMissingMasterKeyException,
     FMGObjectNotExistException,
+    FMGWrongRequestException,
 )
-from pyfortinet.fmg_api import FMGObject, FMGExecObject, AnyFMGObject, GetOption
-from pyfortinet.settings import FMGSettings
-from pyfortinet.fmg_api.common import FILTER_TYPE, F, text_to_filter, FilterList, ComplexFilter
+from pyfortinet.fmg_api import AnyFMGObject, FMGExecObject, FMGObject, GetOption
 from pyfortinet.fmg_api._requests import prepare_batch, prepare_get, prepare_refresh, response_url_fields
+from pyfortinet.fmg_api.async_fmgbase import AsyncFMGBase, AsyncFMGResponse, auth_required, error_handling
+from pyfortinet.fmg_api.common import FILTER_TYPE, ComplexFilter, F, FilterList, text_to_filter
+from pyfortinet.settings import FMGSettings
 
 logger = logging.getLogger(__name__)
 
-REQUEST_ARG = Union[dict[str, Any], FMGObject]
-MULTI_REQUEST_ARG = Union[REQUEST_ARG, List[REQUEST_ARG]]
+REQUEST_ARG = dict[str, Any] | FMGObject
+MULTI_REQUEST_ARG = REQUEST_ARG | list[REQUEST_ARG]
 
 
 class AsyncFMG(AsyncFMGBase):
@@ -35,7 +32,7 @@ class AsyncFMG(AsyncFMGBase):
     Constructing or binding an object with get_obj() does not require awaiting.
     """
 
-    def __init__(self, settings: Optional[FMGSettings] = None, **kwargs):
+    def __init__(self, settings: FMGSettings | None = None, **kwargs):
         """Initialize the FortiManager client
 
         Args:
@@ -72,15 +69,15 @@ class AsyncFMG(AsyncFMGBase):
 
     @error_handling
     @auth_required
-    async def get(
+    async def get(  # noqa: PLR0913, PLR0917 - public signature; positional callers must keep working
         self,
-        request: Union[dict[str, Any], FMGObject, Type[FMGObject]],
-        filters: Union[str, FILTER_TYPE] = None,
-        scope: Optional[str] = None,
-        fields: Optional[List[str]] = None,
+        request: dict[str, Any] | FMGObject | type[FMGObject],
+        filters: str | FILTER_TYPE = None,
+        scope: str | None = None,
+        fields: list[str] | None = None,
         loadsub: bool = True,
-        options: Optional[List[GetOption]] = None,
-        **kwargs: Optional[Dict[str, str]],
+        options: list[GetOption] | None = None,
+        **kwargs: dict[str, str] | None,
     ) -> AsyncFMGResponse:
         """Read objects from FortiManager.
 
@@ -300,7 +297,7 @@ class AsyncFMG(AsyncFMGBase):
                 )
             return await super().set(request=api_data)
 
-    async def exec(self, request: Union[dict[str, Any], FMGExecObject]) -> AsyncFMGResponse:
+    async def exec(self, request: dict[str, Any] | FMGExecObject) -> AsyncFMGResponse:
         """Execute on FMG"""
         if isinstance(request, dict):  # low-level operation
             return await super().exec(request)
@@ -315,7 +312,7 @@ class AsyncFMG(AsyncFMGBase):
                 raise FMGWrongRequestException(result.data[0]["error"])
             return result
 
-    def get_obj(self, obj: Union[Type[FMGObject], Type[FMGExecObject], AnyFMGObject], **kwargs: Any) -> AnyFMGObject:
+    def get_obj(self, obj: type[FMGObject] | type[FMGExecObject] | AnyFMGObject, **kwargs: Any) -> AnyFMGObject:
         """Construct or bind a local model to this client without an API request.
 
         Args:
@@ -342,7 +339,7 @@ class AsyncFMG(AsyncFMGBase):
 
         raise TypeError(f"Argument {obj} is not an FMGObject or FMGExecObject type")
 
-    async def get_adom_list(self, filters: FILTER_TYPE = None) -> Optional[List[str]]:
+    async def get_adom_list(self, filters: FILTER_TYPE = None) -> list[str] | None:
         """Gather adoms from FMG
 
         Args:

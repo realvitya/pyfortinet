@@ -1,6 +1,6 @@
 """Fortinet Policy object"""
 
-from typing import List, Literal, Optional, Union
+from typing import Literal
 
 from pydantic import AliasChoices, BaseModel, Field, TypeAdapter, field_serializer, field_validator
 
@@ -33,39 +33,39 @@ class PackageSettings(BaseModel):
 
     """
 
-    central_nat: Optional[ENABLE_DISABLE] = Field(
+    central_nat: ENABLE_DISABLE | None = Field(
         None, validation_alias=AliasChoices("central-nat", "central_nat"), serialization_alias="central-nat"
     )
-    consolidated_firewall_mode: Optional[ENABLE_DISABLE] = Field(
+    consolidated_firewall_mode: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("consolidated-firewall-mode", "consolidated_firewall_mode"),
         serialization_alias="consolidated-firewall-mode",
     )
-    firewall_mode: Optional[ENABLE_DISABLE] = Field(
+    firewall_mode: ENABLE_DISABLE | None = Field(
         None, validation_alias=AliasChoices("firewall-mode", "firewall_mode"), serialization_alias="firewall-mode"
     )
-    fwpolicy_implicit_log: Optional[ENABLE_DISABLE] = Field(
+    fwpolicy_implicit_log: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("fwpolicy-implicit-log", "fwpolicy_implicit_log"),
         serialization_alias="fwpolicy-implicit-log",
     )
-    fwpolicy6_implicit_log: Optional[ENABLE_DISABLE] = Field(
+    fwpolicy6_implicit_log: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("fwpolicy6-implicit-log", "fwpolicy6_implicit_log"),
         serialization_alias="fwpolicy6-implicit-log",
     )
-    inspection_mode: Optional[INSPECTION_MODE] = Field(
+    inspection_mode: INSPECTION_MODE | None = Field(
         None, validation_alias=AliasChoices("inspection-mode", "inspection_mode"), serialization_alias="inspection-mode"
     )
-    ngfw_mode: Optional[NGFW_MODE] = Field(
+    ngfw_mode: NGFW_MODE | None = Field(
         None, validation_alias=AliasChoices("ngfw-mode", "ngfw_mode"), serialization_alias="ngfw-mode"
     )
-    policy_offload_level: Optional[POLICY_OFFLOAD_LEVEL] = Field(
+    policy_offload_level: POLICY_OFFLOAD_LEVEL | None = Field(
         None,
         validation_alias=AliasChoices("policy-offload-level", "policy_offload_level"),
         serialization_alias="policy-offload-level",
     )
-    ssl_ssh_profile: Optional[list[str]] = Field(
+    ssl_ssh_profile: list[str] | None = Field(
         None,
         validation_alias=AliasChoices("ssl-ssh-profile", "ssl_ssh_profile"),
         serialization_alias="ssl-ssh-profile",
@@ -118,23 +118,23 @@ class PolicyPackage(FMGObject):
 
     _url = "/pm/pkg/{scope}/{fmg_name}"
     _master_keys = {"fmg_name": "name"}
-    name: Optional[str] = None
-    obj_ver: Optional[int] = Field(
+    name: str | None = None
+    obj_ver: int | None = Field(
         None, validation_alias=AliasChoices("obj ver", "obj_ver"), serialization_alias="obj ver"
     )
-    oid: Optional[int] = None
-    package_settings: Optional[PackageSettings] = Field(
+    oid: int | None = None
+    package_settings: PackageSettings | None = Field(
         None,
         validation_alias=AliasChoices("package settings", "package_settings"),
         serialization_alias="package settings",
     )
-    scope_member: Optional[list[Scope]] = Field(
+    scope_member: list[Scope] | None = Field(
         None,
         validation_alias=AliasChoices("scope member", "scope_member"),
         serialization_alias="scope member",
     )
-    subobj: Optional[list["PolicyPackage"]] = None
-    type: Optional[POLICYPACKAGETYPE] = "pkg"
+    subobj: list["PolicyPackage"] | None = None
+    type: POLICYPACKAGETYPE | None = "pkg"
 
     def _scope_member_request(self, method, members=None):
         """Send a member-table operation through the assigned sync or async client."""
@@ -362,756 +362,756 @@ class Policy(FMGObject):
     _url = "/pm/config/adom/{adom}/pkg/{pkg}/firewall/policy/{policy}"
     _master_keys = {"policy": "policyid", "pkg": "pkg", "adom": "adom"}
     # URL fields
-    adom: Optional[str] = Field(None, exclude=True)
-    pkg: Optional[str] = Field(None, exclude=True)
+    adom: str | None = Field(None, exclude=True)
+    pkg: str | None = Field(None, exclude=True)
     # API fields
-    policy_block: Optional[Union[int, str]] = Field(
+    policy_block: int | str | None = Field(
         None,
         validation_alias=AliasChoices("_policy_block", "policy_block"),
         serialization_alias="_policy_block",
     )
-    action: Optional[POLICY_ACTION] = None
-    anti_replay: Optional[ENABLE_DISABLE] = Field(
+    action: POLICY_ACTION | None = None
+    anti_replay: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("anti-replay", "anti_replay"),
         serialization_alias="anti-replay",
     )
-    application_list: Optional[list[str]] = Field(  # TODO: add ApplicationList later when implemented
+    application_list: list[str] | None = Field(  # TODO: add ApplicationList later when implemented
         None,
         validation_alias=AliasChoices("application-list", "application_list"),
         serialization_alias="application-list",
     )
-    auth_cert: Optional[str] = Field(  # TODO: add AuthCert later when implemented
+    auth_cert: str | None = Field(  # TODO: add AuthCert later when implemented
         None,
         validation_alias=AliasChoices("auth-cert", "auth_cert"),
         serialization_alias="auth-cert",
     )
-    auth_path: Optional[ENABLE_DISABLE] = Field(
+    auth_path: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("auth-path", "auth_path"),
         serialization_alias="auth-path",
     )
-    auth_redirect_addr: Optional[str] = Field(
+    auth_redirect_addr: str | None = Field(
         None,
         validation_alias=AliasChoices("auth-redirect-addr", "auth_redirect_addr"),
         serialization_alias="auth-redirect-addr",
     )
-    av_profile: Optional[list[str]] = Field(  # TODO: add AVProfile later when implemented
+    av_profile: list[str] | None = Field(  # TODO: add AVProfile later when implemented
         None,
         validation_alias=AliasChoices("av-profile", "av_profile"),
         serialization_alias="av-profile",
     )
-    block_notification: Optional[ENABLE_DISABLE] = Field(
+    block_notification: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("block-notification", "block_notification"),
         serialization_alias="block-notification",
     )
-    captive_portal_exempt: Optional[ENABLE_DISABLE] = Field(
+    captive_portal_exempt: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("captive-portal-exempt", "captive_portal_exempt"),
         serialization_alias="captive-portal-exempt",
     )
-    capture_packet: Optional[ENABLE_DISABLE] = Field(
+    capture_packet: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("capture-packet", "capture_packet"),
         serialization_alias="capture-packet",
     )
-    casb_profile: Optional[list[str]] = Field(  # TODO: add CASBProfile later when implemented
+    casb_profile: list[str] | None = Field(  # TODO: add CASBProfile later when implemented
         None,
         validation_alias=AliasChoices("casb-profile", "casb_profile"),
         serialization_alias="casb-profile",
     )
-    comments: Optional[str] = None
-    custom_log_fields: Optional[List[str]] = Field(  # TODO: add LogCustomFields later when implemented
+    comments: str | None = None
+    custom_log_fields: list[str] | None = Field(  # TODO: add LogCustomFields later when implemented
         None,
         validation_alias=AliasChoices("custom-log-fields", "custom_log_fields"),
         serialization_alias="custom-log-fields",
     )
-    decrypted_traffic_mirror: Optional[str] = Field(  # TODO: add TrafficMirror later when implemented
+    decrypted_traffic_mirror: str | None = Field(  # TODO: add TrafficMirror later when implemented
         None,
         validation_alias=AliasChoices("decrypted-traffic-mirror", "decrypted_traffic_mirror"),
         serialization_alias="decrypted-traffic-mirror",
     )
-    delay_tcp_npu_session: Optional[ENABLE_DISABLE] = Field(
+    delay_tcp_npu_session: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("delay-tcp-npu-session", "delay_tcp_npu_session"),
         serialization_alias="delay-tcp-npu-session",
     )
 
-    diameter_filter_profile: Optional[list[str]] = Field(  # TODO: add DiameterFilterProfile later when implemented
+    diameter_filter_profile: list[str] | None = Field(  # TODO: add DiameterFilterProfile later when implemented
         None,
         validation_alias=AliasChoices("diameter-filter-profile", "diameter_filter_profile"),
         serialization_alias="diameter-filter-profile",
     )
-    diffserv_copy: Optional[ENABLE_DISABLE] = Field(
+    diffserv_copy: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("diffserv-copy", "diffserv_copy"),
         serialization_alias="diffserv-copy",
     )
-    diffserv_forward: Optional[ENABLE_DISABLE] = Field(
+    diffserv_forward: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("diffserv-forward", "diffserv_forward"),
         serialization_alias="diffserv-forward",
     )
-    diffserv_reverse: Optional[ENABLE_DISABLE] = Field(
+    diffserv_reverse: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("diffserv-reverse", "diffserv_reverse"),
         serialization_alias="diffserv-reverse",
     )
-    diffservcode_forward: Optional[str] = Field(
+    diffservcode_forward: str | None = Field(
         None,
         validation_alias=AliasChoices("diffservcode-forward", "diffservcode_forward"),
         serialization_alias="diffservcode-forward",
     )
-    diffservcode_rev: Optional[str] = Field(
+    diffservcode_rev: str | None = Field(
         None,
         validation_alias=AliasChoices("diffservcode-rev", "diffservcode_rev"),
         serialization_alias="diffservcode-rev",
     )
-    disclaimer: Optional[POLICY_DISCLAIMER] = None
-    dlp_profile: Optional[list[str]] = Field(  # TODO: add DLPProfile later when implemented
+    disclaimer: POLICY_DISCLAIMER | None = None
+    dlp_profile: list[str] | None = Field(  # TODO: add DLPProfile later when implemented
         None,
         validation_alias=AliasChoices("dlp-profile", "dlp_profile"),
         serialization_alias="dlp-profile",
     )
-    dnsfilter_profile: Optional[list[str]] = Field(  # TODO: add DNSProfile later when implemented
+    dnsfilter_profile: list[str] | None = Field(  # TODO: add DNSProfile later when implemented
         None,
         validation_alias=AliasChoices("dnsfilter-profile", "dnsfilter_profile"),
         serialization_alias="dnsfilter-profile",
     )
-    dsri: Optional[ENABLE_DISABLE] = None
-    dstaddr: Optional[List[Union[str, Address, AddressGroup]]] = None
-    dstaddr_negate: Optional[ENABLE_DISABLE] = Field(
+    dsri: ENABLE_DISABLE | None = None
+    dstaddr: list[str | Address | AddressGroup] | None = None
+    dstaddr_negate: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("dstaddr-negate", "dstaddr_negate"),
         serialization_alias="dstaddr-negate",
     )
-    dstaddr6: Optional[List[str]] = None  # TODO: add Address6 or AddressGroup6 later when implemented
-    dstaddr6_negate: Optional[ENABLE_DISABLE] = Field(
+    dstaddr6: list[str] | None = None  # TODO: add Address6 or AddressGroup6 later when implemented
+    dstaddr6_negate: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("dstaddr6-negate", "dstaddr6_negate"),
         serialization_alias="dstaddr6-negate",
     )
-    dstintf: Optional[List[str]] = None  # TODO: add Interface later when implemented
-    dynamic_shaping: Optional[ENABLE_DISABLE] = Field(
+    dstintf: list[str] | None = None  # TODO: add Interface later when implemented
+    dynamic_shaping: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("dynamic-shaping", "dynamic_shaping"),
         serialization_alias="dynamic-shaping",
     )
-    email_collect: Optional[ENABLE_DISABLE] = Field(
+    email_collect: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("email-collect", "email_collect"),
         serialization_alias="email-collect",
     )
-    emailfilter_profile: Optional[list[str]] = Field(  # TODO: add EmailFilterProfile later when implemented
+    emailfilter_profile: list[str] | None = Field(  # TODO: add EmailFilterProfile later when implemented
         None,
         validation_alias=AliasChoices("emailfilter-profile", "emailfilter_profile"),
         serialization_alias="emailfilter-profile",
     )
-    fec: Optional[ENABLE_DISABLE] = Field(
+    fec: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("fec", "fec"),
         serialization_alias="fec",
     )
-    file_filter_profile: Optional[list[str]] = Field(  # TODO: add FileFilterProfile later when implemented
+    file_filter_profile: list[str] | None = Field(  # TODO: add FileFilterProfile later when implemented
         None,
         validation_alias=AliasChoices("file-filter-profile", "file_filter_profile"),
         serialization_alias="file-filter-profile",
     )
-    firewall_session_dirty: Optional[FIREWALL_SESSION_DIRTY_TYPE] = Field(
+    firewall_session_dirty: FIREWALL_SESSION_DIRTY_TYPE | None = Field(
         None,
         validation_alias=AliasChoices("firewall-session-dirty", "firewall_session_dirty"),
         serialization_alias="firewall-session-dirty",
     )
-    fixedport: Optional[ENABLE_DISABLE] = None
-    fsso_agent_for_ntlm: Optional[List[str]] = Field(  # TODO: add SSOAgent later when implemented
+    fixedport: ENABLE_DISABLE | None = None
+    fsso_agent_for_ntlm: list[str] | None = Field(  # TODO: add SSOAgent later when implemented
         None,
         validation_alias=AliasChoices("fsso-agent-for-ntlm", "fsso_agent_for_ntlm"),
         serialization_alias="fsso-agent-for-ntlm",
     )
-    fsso_groups: Optional[List[str]] = Field(  # TODO: add FSSOGroup later when implemented
+    fsso_groups: list[str] | None = Field(  # TODO: add FSSOGroup later when implemented
         None,
         validation_alias=AliasChoices("fsso-groups", "fsso_groups"),
         serialization_alias="fsso-groups",
     )
-    geoip_anycast: Optional[ENABLE_DISABLE] = Field(
+    geoip_anycast: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("geoip-anycast", "geoip_anycast"),
         serialization_alias="geoip-anycast",
     )
-    geoip_match: Optional[GEOIP_MATCH_TYPE] = Field(
+    geoip_match: GEOIP_MATCH_TYPE | None = Field(
         None,
         validation_alias=AliasChoices("geoip-match", "geoip_match"),
         serialization_alias="geoip-match",
     )
-    global_label: Optional[str] = Field(
+    global_label: str | None = Field(
         None,
         validation_alias=AliasChoices("global-label", "global_label"),
         serialization_alias="global-label",
     )
-    groups: Optional[List[str]] = None  # TODO: add UserGroup later when implemented
-    gtp_profile: Optional[list[str]] = Field(
+    groups: list[str] | None = None  # TODO: add UserGroup later when implemented
+    gtp_profile: list[str] | None = Field(
         None,
         validation_alias=AliasChoices("gtp-profile", "gtp_profile"),
         serialization_alias="gtp-profile",
     )
-    http_policy_redirect: Optional[ENABLE_DISABLE] = Field(
+    http_policy_redirect: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("http-policy-redirect", "http_policy_redirect"),
         serialization_alias="http-policy-redirect",
     )
-    icap_profile: Optional[list[str]] = Field(  # TODO: add ICAPProfile later when implemented
+    icap_profile: list[str] | None = Field(  # TODO: add ICAPProfile later when implemented
         None,
         validation_alias=AliasChoices("icap-profile", "icap_profile"),
         serialization_alias="icap-profile",
     )
-    identity_based_route: Optional[str] = Field(  # TODO: add IdentityRoute later when implemented
+    identity_based_route: str | None = Field(  # TODO: add IdentityRoute later when implemented
         None,
         validation_alias=AliasChoices("identity-based-route", "identity_based_route"),
         serialization_alias="identity-based-route",
     )
-    inbound: Optional[ENABLE_DISABLE] = None
-    inspection_mode: Optional[INSPECTION_MODE_TYPE] = Field(
+    inbound: ENABLE_DISABLE | None = None
+    inspection_mode: INSPECTION_MODE_TYPE | None = Field(
         None,
         validation_alias=AliasChoices("inspection-mode", "inspection_mode"),
         serialization_alias="inspection-mode",
     )
-    internet_service: Optional[ENABLE_DISABLE] = Field(
+    internet_service: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("internet-service", "internet_service"),
         serialization_alias="internet-service",
     )
-    internet_service_custom: Optional[List[str]] = Field(
+    internet_service_custom: list[str] | None = Field(
         # TODO: add InternetServiceCustom later when implemented
         None,
         validation_alias=AliasChoices("internet-service-custom", "internet_service_custom"),
         serialization_alias="internet-service-custom",
     )
-    internet_service_custom_group: Optional[List[str]] = Field(
+    internet_service_custom_group: list[str] | None = Field(
         # TODO: add InternetServiceCustomGroup later when implemented
         None,
         validation_alias=AliasChoices("internet-service-custom-group", "internet_service_custom_group"),
         serialization_alias="internet-service-custom-group",
     )
-    internet_service_group: Optional[List[str]] = Field(
+    internet_service_group: list[str] | None = Field(
         # TODO: add InternetServiceGroup later when implemented
         None,
         validation_alias=AliasChoices("internet-service-group", "internet_service_group"),
         serialization_alias="internet-service-group",
     )
-    internet_service_name: Optional[List[str]] = Field(
+    internet_service_name: list[str] | None = Field(
         # TODO: add InternetServiceName later when implemented
         None,
         validation_alias=AliasChoices("internet-service-name", "internet_service_name"),
         serialization_alias="internet-service-name",
     )
-    internet_service_negate: Optional[ENABLE_DISABLE] = Field(
+    internet_service_negate: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("internet-service-negate", "internet_service_negate"),
         serialization_alias="internet-service-negate",
     )
-    internet_service_src: Optional[ENABLE_DISABLE] = Field(
+    internet_service_src: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("internet-service-src", "internet_service_src"),
         serialization_alias="internet-service-src",
     )
-    internet_service_src_custom: Optional[List[str]] = Field(
+    internet_service_src_custom: list[str] | None = Field(
         # TODO: add InternetServiceCustom later when implemented
         None,
         validation_alias=AliasChoices("internet-service-src-custom", "internet_service_src_custom"),
         serialization_alias="internet-service-src-custom",
     )
-    internet_service_src_custom_group: Optional[List[str]] = Field(
+    internet_service_src_custom_group: list[str] | None = Field(
         # TODO: add InternetServiceCustomGroup when implemented
         None,
         validation_alias=AliasChoices("internet-service-src-custom-group", "internet_service_src_custom_group"),
         serialization_alias="internet-service-src-custom-group",
     )
-    internet_service_src_group: Optional[List[str]] = Field(
+    internet_service_src_group: list[str] | None = Field(
         # TODO: add InternetServiceGroup when implemented
         None,
         validation_alias=AliasChoices("internet-service-src-group", "internet_service_src_group"),
         serialization_alias="internet-service-src-group",
     )
-    internet_service_src_name: Optional[List[str]] = Field(
+    internet_service_src_name: list[str] | None = Field(
         # TODO: add InternetServiceName later when implemented
         None,
         validation_alias=AliasChoices("internet-service-src-name", "internet_service_src_name"),
         serialization_alias="internet-service-src-name",
     )
-    internet_service_src_negate: Optional[ENABLE_DISABLE] = Field(
+    internet_service_src_negate: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("internet-service-src-negate", "internet_service_src_negate"),
         serialization_alias="internet-service-src-negate",
     )
-    internet_service6: Optional[ENABLE_DISABLE] = Field(
+    internet_service6: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("internet-service6", "internet_service6"),
         serialization_alias="internet-service6",
     )
-    internet_service6_custom: Optional[List[str]] = Field(
+    internet_service6_custom: list[str] | None = Field(
         # TODO: Define the InternetService6Custom class and replace List[str]
         None,
         validation_alias=AliasChoices("internet-service6-custom", "internet_service6_custom"),
         serialization_alias="internet-service6-custom",
     )
-    internet_service6_custom_group: Optional[List[str]] = Field(
+    internet_service6_custom_group: list[str] | None = Field(
         # TODO: Define the InternetService6CustomGroup class and replace List[str]
         None,
         validation_alias=AliasChoices("internet-service6-custom-group", "internet_service6_custom_group"),
         serialization_alias="internet-service6-custom-group",
     )
-    internet_service6_group: Optional[List[str]] = Field(
+    internet_service6_group: list[str] | None = Field(
         # TODO: Define the InternetService6Group class and replace List[str]
         None,
         validation_alias=AliasChoices("internet-service6-group", "internet_service6_group"),
         serialization_alias="internet-service6-group",
     )
-    internet_service6_name: Optional[List[str]] = Field(
+    internet_service6_name: list[str] | None = Field(
         # TODO: Define the InternetService6Name class and replace List[str]
         None,
         validation_alias=AliasChoices("internet-service6-name", "internet_service6_name"),
         serialization_alias="internet-service6-name",
     )
-    internet_service6_negate: Optional[ENABLE_DISABLE] = Field(
+    internet_service6_negate: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("internet-service6-negate", "internet_service6_negate"),
         serialization_alias="internet-service6-negate",
     )
-    internet_service6_src: Optional[ENABLE_DISABLE] = Field(
+    internet_service6_src: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("internet-service6-src", "internet_service6_src"),
         serialization_alias="internet-service6-src",
     )
-    internet_service6_src_custom: Optional[List[str]] = Field(
+    internet_service6_src_custom: list[str] | None = Field(
         # TODO: Define the InternetService6SrcCustom class and replace List[str]
         None,
         validation_alias=AliasChoices("internet-service6-src-custom", "internet_service6_src_custom"),
         serialization_alias="internet-service6-src-custom",
     )
-    internet_service6_src_custom_group: Optional[List[str]] = Field(
+    internet_service6_src_custom_group: list[str] | None = Field(
         # TODO: Define the InternetService6SrcCustomGroup class and replace List[str]
         None,
         validation_alias=AliasChoices("internet-service6-src-custom-group", "internet_service6_src_custom_group"),
         serialization_alias="internet-service6-src-custom-group",
     )
-    internet_service6_src_group: Optional[List[str]] = Field(
+    internet_service6_src_group: list[str] | None = Field(
         # TODO: Define the InternetService6SrcGroup class and replace List[str]
         None,
         validation_alias=AliasChoices("internet-service6-src-group", "internet_service6_src_group"),
         serialization_alias="internet-service6-src-group",
     )
-    internet_service6_src_name: Optional[List[str]] = Field(
+    internet_service6_src_name: list[str] | None = Field(
         # TODO: Define the InternetService6SrcName class and replace List[str]
         None,
         validation_alias=AliasChoices("internet-service6-src-name", "internet_service6_src_name"),
         serialization_alias="internet-service6-src-name",
     )
-    internet_service6_src_negate: Optional[ENABLE_DISABLE] = Field(
+    internet_service6_src_negate: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("internet-service6-src-negate", "internet_service6_src_negate"),
         serialization_alias="internet-service6-src-negate",
     )
-    ip_version_type: Optional[str] = Field(
+    ip_version_type: str | None = Field(
         None,
         validation_alias=AliasChoices("ip-version-type", "ip_version_type"),
         serialization_alias="ip-version-type",
     )
-    ippool: Optional[ENABLE_DISABLE] = None
-    ips_sensor: Optional[list[str]] = Field(  # TODO: Define the IPSSensor class and use it here instead of str
+    ippool: ENABLE_DISABLE | None = None
+    ips_sensor: list[str] | None = Field(  # TODO: Define the IPSSensor class and use it here instead of str
         None,
         validation_alias=AliasChoices("ips-sensor", "ips_sensor"),
         serialization_alias="ips-sensor",
     )
-    ips_voip_filter: Optional[list[str]] = Field(  # TODO: Define the VoIPProfile class and use it here instead of str
+    ips_voip_filter: list[str] | None = Field(  # TODO: Define the VoIPProfile class and use it here instead of str
         None,
         validation_alias=AliasChoices("ips-voip-filter", "ips_voip_filter"),
         serialization_alias="ips-voip-filter",
     )
-    label: Optional[str] = None
-    logtraffic: Optional[LOG_TRAFFIC_TYPE] = None
-    logtraffic_start: Optional[ENABLE_DISABLE] = Field(
+    label: str | None = None
+    logtraffic: LOG_TRAFFIC_TYPE | None = None
+    logtraffic_start: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("logtraffic-start", "logtraffic_start"),
         serialization_alias="logtraffic-start",
     )
-    match_vip: Optional[ENABLE_DISABLE] = Field(
+    match_vip: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("match-vip", "match_vip"),
         serialization_alias="match-vip",
     )
-    match_vip_only: Optional[ENABLE_DISABLE] = Field(
+    match_vip_only: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("match-vip-only", "match_vip_only"),
         serialization_alias="match-vip-only",
     )
-    name: Optional[str] = None
-    nat: Optional[ENABLE_DISABLE] = None
-    nat46: Optional[ENABLE_DISABLE] = None
-    nat64: Optional[ENABLE_DISABLE] = None
-    natinbound: Optional[ENABLE_DISABLE] = None
-    natip: Optional[List[Union[str, Address]]] = None
-    natoutbound: Optional[ENABLE_DISABLE] = None
+    name: str | None = None
+    nat: ENABLE_DISABLE | None = None
+    nat46: ENABLE_DISABLE | None = None
+    nat64: ENABLE_DISABLE | None = None
+    natinbound: ENABLE_DISABLE | None = None
+    natip: list[str | Address] | None = None
+    natoutbound: ENABLE_DISABLE | None = None
     # TODO: Define NetworkServiceDynamic class and use it here instead of List[str]
-    network_service_dynamic: Optional[List[str]] = None
+    network_service_dynamic: list[str] | None = None
     # TODO: Define NetworkServiceSrcDynamic class and use it here instead of List[str]
-    network_service_src_dynamic: Optional[List[str]] = None
-    ntlm: Optional[ENABLE_DISABLE] = None
-    ntlm_enabled_browsers: Optional[List[str]] = Field(
+    network_service_src_dynamic: list[str] | None = None
+    ntlm: ENABLE_DISABLE | None = None
+    ntlm_enabled_browsers: list[str] | None = Field(
         None,
         validation_alias=AliasChoices("ntlm-enabled-browsers", "ntlm_enabled_browsers"),
         serialization_alias="ntlm-enabled-browsers",
     )
-    ntlm_guest: Optional[ENABLE_DISABLE] = Field(
+    ntlm_guest: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("ntlm-guest", "ntlm_guest"),
         serialization_alias="ntlm-guest",
     )
-    outbound: Optional[ENABLE_DISABLE] = None
-    passive_wan_health_measurement: Optional[ENABLE_DISABLE] = Field(
+    outbound: ENABLE_DISABLE | None = None
+    passive_wan_health_measurement: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("passive-wan-health-measurement", "passive_wan_health_measurement"),
         serialization_alias="passive-wan-health-measurement",
     )
-    pcp_inbound: Optional[ENABLE_DISABLE] = Field(
+    pcp_inbound: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("pcp-inbound", "pcp_inbound"),
         serialization_alias="pcp-inbound",
     )
-    pcp_outbound: Optional[ENABLE_DISABLE] = Field(
+    pcp_outbound: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("pcp-outbound", "pcp_outbound"),
         serialization_alias="pcp-outbound",
     )
-    pcp_poolname: Optional[List[str]] = Field(
+    pcp_poolname: list[str] | None = Field(
         # TODO: Define the PCPPoolName class and use it here instead of List[str]
         None,
         validation_alias=AliasChoices("pcp-poolname", "pcp_poolname"),
         serialization_alias="pcp-poolname",
     )
 
-    per_ip_shaper: Optional[List[str]] = Field(
+    per_ip_shaper: list[str] | None = Field(
         # TODO: Define the PerIPShaper class and use it here instead of str
         None,
         validation_alias=AliasChoices("per-ip-shaper", "per_ip_shaper"),
         serialization_alias="per-ip-shaper",
     )
-    permit_any_host: Optional[ENABLE_DISABLE] = Field(
+    permit_any_host: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("permit-any-host", "permit_any_host"),
         serialization_alias="permit-any-host",
     )
-    permit_stun_host: Optional[ENABLE_DISABLE] = Field(
+    permit_stun_host: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("permit-stun-host", "permit_stun_host"),
         serialization_alias="permit-stun-host",
     )
-    policy_behaviour_type: Optional[str] = Field(
+    policy_behaviour_type: str | None = Field(
         None,
         validation_alias=AliasChoices("policy-behaviour-type", "policy_behaviour_type"),
         serialization_alias="policy-behaviour-type",
     )
-    pfcp_profile: Optional[list[str]] = Field(
+    pfcp_profile: list[str] | None = Field(
         None,
         validation_alias=AliasChoices("pfcp-profile", "pfcp_profile"),
         serialization_alias="pfcp-profile",
     )
-    policy_expiry: Optional[ENABLE_DISABLE] = Field(
+    policy_expiry: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("policy-expiry", "policy_expiry"),
         serialization_alias="policy-expiry",
     )
-    policy_expiry_date: Optional[str] = Field(
+    policy_expiry_date: str | None = Field(
         None,
         validation_alias=AliasChoices("policy-expiry-date", "policy_expiry_date"),
         serialization_alias="policy-expiry-date",
     )
-    policy_expiry_date_utc: Optional[str] = Field(
+    policy_expiry_date_utc: str | None = Field(
         None,
         validation_alias=AliasChoices("policy-expiry-date-utc", "policy_expiry_date_utc"),
         serialization_alias="policy-expiry-date-utc",
     )
-    policyid: Optional[int] = None
-    poolname: Optional[List[str]] = None  # TODO: Define the PoolName class and use it here instead of List[str]
-    poolname6: Optional[List[str]] = None  # TODO: Define the PoolName6 class and use it here instead of List[str]
-    profile_group: Optional[list[str]] = Field(
+    policyid: int | None = None
+    poolname: list[str] | None = None  # TODO: Define the PoolName class and use it here instead of List[str]
+    poolname6: list[str] | None = None  # TODO: Define the PoolName6 class and use it here instead of List[str]
+    profile_group: list[str] | None = Field(
         # TODO: Define the ProfileGroup class and use it here instead of str
         None,
         validation_alias=AliasChoices("profile-group", "profile_group"),
         serialization_alias="profile-group",
     )
-    profile_protocol_options: Optional[list[str]] = Field(
+    profile_protocol_options: list[str] | None = Field(
         # TODO: Define the ProtocolOptionsProfile class and use it here instead of str
         None,
         validation_alias=AliasChoices("profile-protocol-options", "profile_protocol_options"),
         serialization_alias="profile-protocol-options",
     )
-    profile_type: Optional[PROFILE_TYPE] = Field(
+    profile_type: PROFILE_TYPE | None = Field(
         None,
         validation_alias=AliasChoices("profile-type", "profile_type"),
         serialization_alias="profile-type",
     )
-    radius_mac_auth_bypass: Optional[ENABLE_DISABLE] = Field(
+    radius_mac_auth_bypass: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("radius-mac-auth-bypass", "radius_mac_auth_bypass"),
         serialization_alias="radius-mac-auth-bypass",
     )
-    redirect_url: Optional[str] = Field(
+    redirect_url: str | None = Field(
         None,
         validation_alias=AliasChoices("redirect-url", "redirect_url"),
         serialization_alias="redirect-url",
     )
-    replacemsg_override_group: Optional[List[str]] = Field(
+    replacemsg_override_group: list[str] | None = Field(
         # TODO: Define ReplacemsgOverrideGroup class and use it here instead of str
         None,
         validation_alias=AliasChoices("replacemsg-override-group", "replacemsg_override_group"),
         serialization_alias="replacemsg-override-group",
     )
-    reputation_direction: Optional[REPUTATION_DIRECTION_TYPE] = Field(
+    reputation_direction: REPUTATION_DIRECTION_TYPE | None = Field(
         None,
         validation_alias=AliasChoices("reputation-direction", "reputation_direction"),
         serialization_alias="reputation-direction",
     )
-    reputation_direction6: Optional[REPUTATION_DIRECTION_TYPE] = Field(
+    reputation_direction6: REPUTATION_DIRECTION_TYPE | None = Field(
         None,
         validation_alias=AliasChoices("reputation-direction6", "reputation_direction6"),
         serialization_alias="reputation-direction6",
     )
-    reputation_minimum: Optional[int] = Field(
+    reputation_minimum: int | None = Field(
         None,
         validation_alias=AliasChoices("reputation-minimum", "reputation_minimum"),
         serialization_alias="reputation-minimum",
     )
-    reputation_minimum6: Optional[int] = Field(
+    reputation_minimum6: int | None = Field(
         None,
         validation_alias=AliasChoices("reputation-minimum6", "reputation_minimum6"),
         serialization_alias="reputation-minimum6",
     )
-    rtp_addr: Optional[List[str]] = Field(  # TODO: Define RtpAddr class and use it here instead of List[str]
+    rtp_addr: list[str] | None = Field(  # TODO: Define RtpAddr class and use it here instead of List[str]
         None,
         validation_alias=AliasChoices("rtp-addr", "rtp_addr"),
         serialization_alias="rtp-addr",
     )
-    rtp_nat: Optional[ENABLE_DISABLE] = Field(
+    rtp_nat: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("rtp-nat", "rtp_nat"),
         serialization_alias="rtp-nat",
     )
-    schedule: Optional[List[str]] = None  # TODO: Define Schedule class and use it here instead of str
-    schedule_timeout: Optional[ENABLE_DISABLE] = Field(
+    schedule: list[str] | None = None  # TODO: Define Schedule class and use it here instead of str
+    schedule_timeout: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("schedule-timeout", "schedule_timeout"),
         serialization_alias="schedule-timeout",
     )
     # TODO: Define SctpFilterProfile class and use it here instead of str
-    sctp_filter_profile: Optional[list[str]] = Field(
+    sctp_filter_profile: list[str] | None = Field(
         None,
         validation_alias=AliasChoices("sctp-filter-profile", "sctp_filter_profile"),
         serialization_alias="sctp-filter-profile",
     )
-    send_deny_packet: Optional[ENABLE_DISABLE] = Field(
+    send_deny_packet: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("send-deny-packet", "send_deny_packet"),
         serialization_alias="send-deny-packet",
     )
-    service: Optional[List[Union[str, ServiceCustom, ServiceGroup]]] = None
-    service_negate: Optional[ENABLE_DISABLE] = Field(
+    service: list[str | ServiceCustom | ServiceGroup] | None = None
+    service_negate: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("service-negate", "service_negate"),
         serialization_alias="service-negate",
     )
-    session_ttl: Optional[str] = Field(
+    session_ttl: str | None = Field(
         None,
         validation_alias=AliasChoices("session-ttl", "session_ttl"),
         serialization_alias="session-ttl",
     )
-    sgt: Optional[List[int]] = None
-    sgt_check: Optional[ENABLE_DISABLE] = Field(
+    sgt: list[int] | None = None
+    sgt_check: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("sgt-check", "sgt_check"),
         serialization_alias="sgt-check",
     )
     # TODO: Define the SrcVendorMac class and use it here instead of List[str]
-    src_vendor_mac: Optional[List[str]] = None
-    srcaddr: Optional[List[Union[str, Address, AddressGroup]]] = None
-    srcaddr_negate: Optional[ENABLE_DISABLE] = Field(
+    src_vendor_mac: list[str] | None = None
+    srcaddr: list[str | Address | AddressGroup] | None = None
+    srcaddr_negate: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("srcaddr-negate", "srcaddr_negate"),
         serialization_alias="srcaddr-negate",
     )
-    srcaddr6: Optional[List[str]] = None  # TODO: Define the SrcAddr6 class and use it here instead of List[str]
-    srcaddr6_negate: Optional[ENABLE_DISABLE] = Field(
+    srcaddr6: list[str] | None = None  # TODO: Define the SrcAddr6 class and use it here instead of List[str]
+    srcaddr6_negate: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("srcaddr6-negate", "srcaddr6_negate"),
         serialization_alias="srcaddr6-negate",
     )
-    srcintf: Optional[List[str]] = None  # TODO: Define the SrcIntf class and use it here instead of List[str]
-    ssh_filter_profile: Optional[list[str]] = Field(
+    srcintf: list[str] | None = None  # TODO: Define the SrcIntf class and use it here instead of List[str]
+    ssh_filter_profile: list[str] | None = Field(
         # TODO: Define the SSHFilterProfile class and use it here instead of str
         None,
         validation_alias=AliasChoices("ssh-filter-profile", "ssh_filter_profile"),
         serialization_alias="ssh-filter-profile",
     )
-    ssh_policy_redirect: Optional[ENABLE_DISABLE] = Field(
+    ssh_policy_redirect: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("ssh-policy-redirect", "ssh_policy_redirect"),
         serialization_alias="ssh-policy-redirect",
     )
-    ssl_ssh_profile: Optional[list[str]] = Field(
+    ssl_ssh_profile: list[str] | None = Field(
         # TODO: Define the SSLSSHProfile class and use it here instead of str
         None,
         validation_alias=AliasChoices("ssl-ssh-profile", "ssl_ssh_profile"),
         serialization_alias="ssl-ssh-profile",
     )
-    status: Optional[ENABLE_DISABLE] = None
-    tcp_mss_receiver: Optional[int] = Field(
+    status: ENABLE_DISABLE | None = None
+    tcp_mss_receiver: int | None = Field(
         None,
         validation_alias=AliasChoices("tcp-mss-receiver", "tcp_mss_receiver"),
         serialization_alias="tcp-mss-receiver",
     )
-    tcp_mss_sender: Optional[int] = Field(
+    tcp_mss_sender: int | None = Field(
         None,
         validation_alias=AliasChoices("tcp-mss-sender", "tcp_mss_sender"),
         serialization_alias="tcp-mss-sender",
     )
-    tcp_session_without_syn: Optional[TCP_SESSION_WO_SYN_TYPE] = Field(
+    tcp_session_without_syn: TCP_SESSION_WO_SYN_TYPE | None = Field(
         None,
         validation_alias=AliasChoices("tcp-session-without-syn", "tcp_session_without_syn"),
         serialization_alias="tcp-session-without-syn",
     )
-    timeout_send_rst: Optional[ENABLE_DISABLE] = Field(
+    timeout_send_rst: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("timeout-send-rst", "timeout_send_rst"),
         serialization_alias="timeout-send-rst",
     )
-    tos: Optional[str] = None
-    tos_mask: Optional[str] = Field(
+    tos: str | None = None
+    tos_mask: str | None = Field(
         None,
         validation_alias=AliasChoices("tos-mask", "tos_mask"),
         serialization_alias="tos-mask",
     )
-    tos_negate: Optional[ENABLE_DISABLE] = Field(
+    tos_negate: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("tos-negate", "tos_negate"),
         serialization_alias="tos-negate",
     )
-    traffic_shaper: Optional[List[str]] = Field(
+    traffic_shaper: list[str] | None = Field(
         # TODO: Define the TrafficShaper class and use it here instead of str
         None,
         validation_alias=AliasChoices("traffic-shaper", "traffic_shaper"),
         serialization_alias="traffic-shaper",
     )
-    traffic_shaper_reverse: Optional[List[str]] = Field(
+    traffic_shaper_reverse: list[str] | None = Field(
         # TODO: Define the TrafficShaperReverse class and use it here instead of str
         None,
         validation_alias=AliasChoices("traffic-shaper-reverse", "traffic_shaper_reverse"),
         serialization_alias="traffic-shaper-reverse",
     )
-    users: Optional[List[str]] = None  # TODO: Define the Users class and use it here instead of List[str]
-    utm_status: Optional[ENABLE_DISABLE] = Field(
+    users: list[str] | None = None  # TODO: Define the Users class and use it here instead of List[str]
+    utm_status: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("utm-status", "utm_status"),
         serialization_alias="utm-status",
     )
-    uuid: Optional[str] = None
-    videofilter_profile: Optional[list[str]] = Field(
+    uuid: str | None = None
+    videofilter_profile: list[str] | None = Field(
         # TODO: Define the VideoFilterProfile class and use it here instead of str
         None,
         validation_alias=AliasChoices("videofilter-profile", "videofilter_profile"),
         serialization_alias="videofilter-profile",
     )
-    virtual_patch_profile: Optional[list[str]] = Field(
+    virtual_patch_profile: list[str] | None = Field(
         # TODO: Define the VirtualPatchProfile class and use it here instead of str
         None,
         validation_alias=AliasChoices("virtual-patch-profile", "virtual_patch_profile"),
         serialization_alias="virtual-patch-profile",
     )
-    vlan_cos_fwd: Optional[int] = Field(
+    vlan_cos_fwd: int | None = Field(
         None,
         validation_alias=AliasChoices("vlan-cos-fwd", "vlan_cos_fwd"),
         serialization_alias="vlan-cos-fwd",
     )
-    vlan_cos_rev: Optional[int] = Field(
+    vlan_cos_rev: int | None = Field(
         None,
         validation_alias=AliasChoices("vlan-cos-rev", "vlan_cos_rev"),
         serialization_alias="vlan-cos-rev",
     )
-    vlan_filter: Optional[str] = Field(
+    vlan_filter: str | None = Field(
         None,
         validation_alias=AliasChoices("vlan-filter", "vlan_filter"),
         serialization_alias="vlan-filter",
     )
-    voip_profile: Optional[list[str]] = Field(
+    voip_profile: list[str] | None = Field(
         # TODO: Define the VoipProfile class and use it here instead of str
         None,
         validation_alias=AliasChoices("voip-profile", "voip_profile"),
         serialization_alias="voip-profile",
     )
-    vpntunnel: Optional[str] = None  # TODO: Define the VpnTunnel class and use it here instead of str
-    waf_profile: Optional[list[str]] = Field(
+    vpntunnel: str | None = None  # TODO: Define the VpnTunnel class and use it here instead of str
+    waf_profile: list[str] | None = Field(
         # TODO: Define the WafProfile class and use it here instead of str
         None,
         validation_alias=AliasChoices("waf-profile", "waf_profile"),
         serialization_alias="waf-profile",
     )
-    wanopt_profile: Optional[list[str]] = Field(
+    wanopt_profile: list[str] | None = Field(
         None,
         validation_alias=AliasChoices("wanopt-profile", "wanopt_profile"),
         serialization_alias="wanopt-profile",
     )
-    wccp: Optional[ENABLE_DISABLE] = None
-    webfilter_profile: Optional[list[str]] = Field(
+    wccp: ENABLE_DISABLE | None = None
+    webfilter_profile: list[str] | None = Field(
         # TODO: Define the WebFilterProfile class and use it here instead of str
         None,
         validation_alias=AliasChoices("webfilter-profile", "webfilter_profile"),
         serialization_alias="webfilter-profile",
     )
-    webproxy_forward_server: Optional[str] = Field(
+    webproxy_forward_server: str | None = Field(
         # TODO: Define the WebProxyForwardServer class and use it here instead of str
         None,
         validation_alias=AliasChoices("webproxy-forward-server", "webproxy_forward_server"),
         serialization_alias="webproxy-forward-server",
     )
-    webproxy_profile: Optional[list[str]] = Field(
+    webproxy_profile: list[str] | None = Field(
         # TODO: Define the WebProxyProfile class and use it here instead of str
         None,
         validation_alias=AliasChoices("webproxy-profile", "webproxy_profile"),
         serialization_alias="webproxy-profile",
     )
-    ztna_device_ownership: Optional[ENABLE_DISABLE] = Field(
+    ztna_device_ownership: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("ztna-device-ownership", "ztna_device_ownership"),
         serialization_alias="ztna-device-ownership",
     )
-    ztna_ems_tag: Optional[List[str]] = Field(
+    ztna_ems_tag: list[str] | None = Field(
         # TODO: Define the ZtnaEmsTag class and use it here instead of List[str]
         None,
         validation_alias=AliasChoices("ztna-ems-tag", "ztna_ems_tag"),
         serialization_alias="ztna-ems-tag",
     )
-    ztna_ems_tag_secondary: Optional[List[str]] = Field(
+    ztna_ems_tag_secondary: list[str] | None = Field(
         # TODO: Define the ZtnaEmsTag class and use it here instead of List[str]
         None,
         validation_alias=AliasChoices("ztna-ems-tag-secondary", "ztna_ems_tag_secondary"),
         serialization_alias="ztna-ems-tag-secondary",
     )
-    ztna_geo_tag: Optional[List[str]] = Field(
+    ztna_geo_tag: list[str] | None = Field(
         # TODO: Define the ZtnaGeoTag class and use it here instead of List[str]
         None,
         validation_alias=AliasChoices("ztna-geo-tag", "ztna_geo_tag"),
         serialization_alias="ztna-geo-tag",
     )
-    ztna_policy_redirect: Optional[ENABLE_DISABLE] = Field(
+    ztna_policy_redirect: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("ztna-policy-redirect", "ztna_policy_redirect"),
         serialization_alias="ztna-policy-redirect",
     )
-    ztna_status: Optional[ENABLE_DISABLE] = Field(
+    ztna_status: ENABLE_DISABLE | None = Field(
         None,
         validation_alias=AliasChoices("ztna-status", "ztna_status"),
         serialization_alias="ztna-status",
     )
-    ztna_tags_match_logic: Optional[OR_AND] = Field(
+    ztna_tags_match_logic: OR_AND | None = Field(
         None,
         validation_alias=AliasChoices("ztna-tags-match-logic", "ztna_tags_match_logic"),
         serialization_alias="ztna-tags-match-logic",
@@ -1224,8 +1224,8 @@ class Policy(FMGObject):
 
     @field_serializer("srcaddr", "dstaddr", "service", when_used="unless-none")
     def member_names_only(
-        self, members: List[Union[str, Address, AddressGroup, ServiceCustom, ServiceGroup]]
-    ) -> List[str]:
+        self, members: list[str | Address | AddressGroup | ServiceCustom | ServiceGroup]
+    ) -> list[str]:
         """Ensure member names are passed to API as it is expected"""
         serialized = []
         for member in members:

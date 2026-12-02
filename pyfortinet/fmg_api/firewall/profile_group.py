@@ -1,7 +1,5 @@
 """Firewall security profile groups."""
 
-from typing import Optional
-
 from pydantic import AliasChoices, Field
 
 from pyfortinet.fmg_api import FMGObject
@@ -33,72 +31,72 @@ class ProfileGroup(FMGObject):
 
     _url = "/pm/config/{scope}/obj/firewall/profile-group/{profile_group}"
     _master_keys = {"profile_group": "name"}
-    application_list: Optional[str] = Field(
+    application_list: str | None = Field(
         None,
         validation_alias=AliasChoices("application-list", "application_list"),
         serialization_alias="application-list",
     )
-    av_profile: Optional[str] = Field(
+    av_profile: str | None = Field(
         None, validation_alias=AliasChoices("av-profile", "av_profile"), serialization_alias="av-profile"
     )
-    dlp_profile: Optional[str] = Field(
+    dlp_profile: str | None = Field(
         None, validation_alias=AliasChoices("dlp-profile", "dlp_profile"), serialization_alias="dlp-profile"
     )
-    dnsfilter_profile: Optional[str] = Field(
+    dnsfilter_profile: str | None = Field(
         None,
         validation_alias=AliasChoices("dnsfilter-profile", "dnsfilter_profile"),
         serialization_alias="dnsfilter-profile",
     )
-    emailfilter_profile: Optional[str] = Field(
+    emailfilter_profile: str | None = Field(
         None,
         validation_alias=AliasChoices("emailfilter-profile", "emailfilter_profile"),
         serialization_alias="emailfilter-profile",
     )
-    file_filter_profile: Optional[str] = Field(
+    file_filter_profile: str | None = Field(
         None,
         validation_alias=AliasChoices("file-filter-profile", "file_filter_profile"),
         serialization_alias="file-filter-profile",
     )
-    icap_profile: Optional[str] = Field(
+    icap_profile: str | None = Field(
         None, validation_alias=AliasChoices("icap-profile", "icap_profile"), serialization_alias="icap-profile"
     )
-    ips_sensor: Optional[str] = Field(
+    ips_sensor: str | None = Field(
         None, validation_alias=AliasChoices("ips-sensor", "ips_sensor"), serialization_alias="ips-sensor"
     )
-    ips_voip_filter: Optional[str] = Field(
+    ips_voip_filter: str | None = Field(
         None, validation_alias=AliasChoices("ips-voip-filter", "ips_voip_filter"), serialization_alias="ips-voip-filter"
     )
-    name: Optional[str] = None
-    profile_protocol_options: Optional[str] = Field(
+    name: str | None = None
+    profile_protocol_options: str | None = Field(
         None,
         validation_alias=AliasChoices("profile-protocol-options", "profile_protocol_options"),
         serialization_alias="profile-protocol-options",
     )
-    sctp_filter_profile: Optional[str] = Field(
+    sctp_filter_profile: str | None = Field(
         None,
         validation_alias=AliasChoices("sctp-filter-profile", "sctp_filter_profile"),
         serialization_alias="sctp-filter-profile",
     )
-    ssh_filter_profile: Optional[str] = Field(
+    ssh_filter_profile: str | None = Field(
         None,
         validation_alias=AliasChoices("ssh-filter-profile", "ssh_filter_profile"),
         serialization_alias="ssh-filter-profile",
     )
-    ssl_ssh_profile: Optional[str] = Field(
+    ssl_ssh_profile: str | None = Field(
         None, validation_alias=AliasChoices("ssl-ssh-profile", "ssl_ssh_profile"), serialization_alias="ssl-ssh-profile"
     )
-    videofilter_profile: Optional[str] = Field(
+    videofilter_profile: str | None = Field(
         None,
         validation_alias=AliasChoices("videofilter-profile", "videofilter_profile"),
         serialization_alias="videofilter-profile",
     )
-    voip_profile: Optional[str] = Field(
+    voip_profile: str | None = Field(
         None, validation_alias=AliasChoices("voip-profile", "voip_profile"), serialization_alias="voip-profile"
     )
-    waf_profile: Optional[str] = Field(
+    waf_profile: str | None = Field(
         None, validation_alias=AliasChoices("waf-profile", "waf_profile"), serialization_alias="waf-profile"
     )
-    webfilter_profile: Optional[str] = Field(
+    webfilter_profile: str | None = Field(
         None,
         validation_alias=AliasChoices("webfilter-profile", "webfilter_profile"),
         serialization_alias="webfilter-profile",

@@ -1,13 +1,19 @@
 """FMG API Error Table"""
 
-from copy import copy
-from typing import Union, Optional, Type
-import re
+from pyfortinet.exceptions import (
+    FMGAuthenticationException,
+    FMGDataSrcDuplicateException,
+    FMGException,
+    FMGInvalidDataException,
+    FMGInvalidURL,
+    FMGLockException,
+    FMGLockNeededException,
+    FMGObjectAlreadyExistsException,
+    FMGObjectNotExistException,
+)
 
-from pyfortinet.exceptions import *
 
-
-def get_fmg_error(error_code: Union[str, int]) -> Optional[Union[Type[FMGException], str]]:
+def get_fmg_error(error_code: str | int) -> type[FMGException] | str | None:
     """FMG API error code lookup
 
     Args:
@@ -21,7 +27,7 @@ def get_fmg_error(error_code: Union[str, int]) -> Optional[Union[Type[FMGExcepti
         returns: FMGAuthenticationException
     """
     error_code = abs(int(error_code))  # standardize error code to positive int
-    return API_ERRORS[error_code] if error_code in API_ERRORS else "Undocumented error"
+    return API_ERRORS.get(error_code, "Undocumented error")
 
 
 API_ERRORS = {

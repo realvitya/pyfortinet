@@ -3,8 +3,6 @@
 Static declarations; no private schema file is needed at runtime.
 """
 
-from typing import Optional
-
 from pydantic import Field, field_validator
 
 from pyfortinet.fmg_api import FMGObject
@@ -17,21 +15,21 @@ class IPPoolGroup(FMGObject):
     _url: str = "/pm/config/{scope}/obj/firewall/ippool_grp/{ippool_grp}"
     _master_keys = {"ippool_grp": "name"}
 
-    comments: Optional[str] = Field(None, description=("Comment."))
-    member: Optional[list[str]] = Field(
+    comments: str | None = Field(None, description=("Comment."))
+    member: list[str] | None = Field(
         None, description=("Member IP pool of the group (They must have same attributes except public/client ranges).")
     )
-    name: Optional[str] = Field(None, description=("IPPOOL group name."))
-    uuid: Optional[str] = Field(
+    name: str | None = Field(None, description=("IPPOOL group name."))
+    uuid: str | None = Field(
         None, description=("Universally Unique Identifier (UUID; automatically assigned but can be manually reset).")
     )
 
     @field_validator("member", mode="before")
     @classmethod
-    def normalize_reference_names(cls, value: object) -> Optional[list[str]]:
+    def normalize_reference_names(cls, value: object) -> list[str] | None:
         return reference_names(value)
 
     @field_validator("uuid")
     @classmethod
-    def normalize_uuid(cls, value: Optional[str]) -> Optional[str]:
+    def normalize_uuid(cls, value: str | None) -> str | None:
         return uuid_string(value)

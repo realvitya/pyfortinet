@@ -1,6 +1,6 @@
 """Shared data and assertions for the synchronous and asynchronous firewall lab tests."""
 
-from typing import NamedTuple, Optional
+from typing import NamedTuple
 
 import pytest
 
@@ -28,7 +28,7 @@ class GroupCase(NamedTuple):
     member_fields: tuple[dict[str, object], dict[str, object]]
     group_fields: dict[str, object]
     comment_field: str
-    clone_error: Optional[str] = None
+    clone_error: str | None = None
 
 
 class MappingCase(NamedTuple):

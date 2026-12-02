@@ -2,7 +2,7 @@
 
 import re
 from copy import deepcopy
-from typing import Literal, List, Union, Optional
+from typing import Literal, Union
 
 from pydantic.dataclasses import dataclass
 
@@ -17,7 +17,7 @@ class Scope:
     """
 
     name: str
-    vdom: Optional[str] = None
+    vdom: str | None = None
 
 
 """
@@ -79,12 +79,12 @@ class F:
     negate: bool = False
     source: str = ""
     op: str = ""
-    targets: Union[List[Union[int, str]], Union[int, str]]
+    targets: list[int | str] | int | str
 
     def __init__(self, *, _sep="_", **kwargs):
         """Filter initialization"""
         if len(kwargs) > 1:
-            raise ValueError(f"F only accepts one filter condition at a time!")
+            raise ValueError("F only accepts one filter condition at a time!")
         for key, value in kwargs.items():
             if "__" in key:
                 self.source, self.op = key.split("__")
@@ -97,7 +97,7 @@ class F:
             self.source = re.sub(r"(?!^)_", _sep, self.source)
             self.targets = value
 
-    def generate(self) -> List[str]:
+    def generate(self) -> list[str]:
         """Generate API filter list"""
         out = []
         if self.negate:
@@ -115,11 +115,10 @@ class F:
             return other
         if isinstance(other, F):
             return FilterList(self, other, op="&&")
-        if isinstance(other, FilterList):
-            if other.op == "&&":
-                out = deepcopy(other)
-                out.members.insert(0, self)
-                return out
+        if isinstance(other, FilterList) and other.op == "&&":
+            out = deepcopy(other)
+            out.members.insert(0, self)
+            return out
         return ComplexFilter(self, "&&", other)
 
     def __or__(self, other):
@@ -127,11 +126,10 @@ class F:
             return other
         if isinstance(other, F):
             return FilterList(self, other, op="||")
-        if isinstance(other, FilterList):
-            if other.op == "||":
-                out = deepcopy(other)
-                out.members.insert(0, self)
-                return out
+        if isinstance(other, FilterList) and other.op == "||":
+            out = deepcopy(other)
+            out.members.insert(0, self)
+            return out
         return ComplexFilter(self, "||", other)
 
     def __invert__(self):
@@ -192,7 +190,7 @@ class FilterList:
     def __len__(self):
         return len(self.members)
 
-    def generate(self) -> List[List[str]]:
+    def generate(self) -> list[list[str]]:
         """Generate API filter output"""
         if self.op == ",":
             return [member.generate() for member in self.members]
@@ -262,10 +260,10 @@ def find_matching_parenthesis(input_string):
     return pos - 1
 
 
-FILTER_TYPE = Union[F, FilterList, ComplexFilter]
+FILTER_TYPE = F | FilterList | ComplexFilter
 
 
-def text_to_filter(text: str) -> FILTER_TYPE:
+def text_to_filter(text: str) -> FILTER_TYPE:  # noqa: PLR0911, PLR0912 - single-pass filter tokenizer
     """Text to filter object
 
     Format of the text follows the ``OP`` definition!
@@ -341,17 +339,14 @@ def text_to_filter(text: str) -> FILTER_TYPE:
         )
         if f_match:
             kwargs = {f"{f_match.group('fname')}__{f_match.group('fop')}": f_match.group("fvalue")}
-            if f_match.group("negate"):
-                f_token = ~F(**kwargs)
-            else:
-                f_token = F(**kwargs)
+            f_token = ~F(**kwargs) if f_match.group("negate") else F(**kwargs)
         else:
             raise ValueError(f"Couldn't parse '{text}'!")
         text = text[f_match.end() :].strip()
         if not text:
             return f_token
         # search list or complex filter ops
-        op_match = re.match(rf"(?P<op>and|or|,)\s+", text)
+        op_match = re.match(r"(?P<op>and|or|,)\s+", text)
         if op_match:
             op = {"and": "&&", "or": "||", ",": ","}.get(op_match.group("op"))
         else:

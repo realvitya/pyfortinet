@@ -1,19 +1,18 @@
 """Input normalization shared by the schema-backed firewall objects."""
 
-from typing import Optional
 from uuid import UUID
 
 from pyfortinet.fmg_api import FMGObject
 
 
-def as_list(value: object) -> Optional[list[object]]:
+def as_list(value: object) -> list[object] | None:
     """Accept one value or the API's array form, preserving absent values."""
     if value is None or isinstance(value, list):
         return value
     return [value]
 
 
-def reference_names(value: object) -> Optional[list[str]]:
+def reference_names(value: object) -> list[str] | None:
     """Turn named high-level object references into the API's name arrays."""
     values = as_list(value)
     if values is None:
@@ -27,6 +26,6 @@ def reference_names(value: object) -> Optional[list[str]]:
     return result
 
 
-def uuid_string(value: Optional[str]) -> Optional[str]:
+def uuid_string(value: str | None) -> str | None:
     """Validate UUID values while leaving omitted attributes unset."""
     return str(UUID(value)) if value is not None else None

@@ -2,15 +2,15 @@
 
 import re
 from abc import ABC
-from typing import Optional, TYPE_CHECKING, TypeVar, Literal, Union
+from typing import TYPE_CHECKING, Literal, TypeVar
 
 from pydantic import BaseModel
 
 if TYPE_CHECKING:
     from pyfortinet import FMG, AsyncFMG
 
-    AnyFMG = Union[FMG, AsyncFMG]
-from pyfortinet.exceptions import FMGMissingScopeException, FMGNotAssignedException, FMGInvalidURL
+    AnyFMG = FMG | AsyncFMG
+from pyfortinet.exceptions import FMGInvalidURL, FMGMissingScopeException, FMGNotAssignedException
 
 GetOption = Literal[
     "extra info",  # returns more info (e.g. timestamps of changes)
@@ -56,7 +56,7 @@ class FMGBaseObject(BaseModel, ABC):
         """
         super().__init__(*args, **kwargs)
         self.fmg_scope = kwargs.get("fmg_scope")
-        self._fmg: "AnyFMG" = kwargs.get("fmg")
+        self._fmg: AnyFMG = kwargs.get("fmg")
 
     def __hash__(self):
         return hash(self.model_dump_json(by_alias=True, exclude_none=True, exclude_unset=True, exclude_defaults=True))
@@ -79,7 +79,7 @@ class FMGBaseObject(BaseModel, ABC):
         return self._scope
 
     @fmg_scope.setter
-    def fmg_scope(self, value: Optional[str] = None):
+    def fmg_scope(self, value: str | None = None):
         if value:
             # if input already in /adom/... then fix it
             self._scope = "global" if value == "global" else f"adom/{value}".replace("adom/adom", "adom")
@@ -101,7 +101,7 @@ class FMGObject(FMGBaseObject, ABC):
         _master_keys (str): attributes which represents unique key in FMG DB for this API class
     """
 
-    _master_keys: Optional[dict[str, str]] = None
+    _master_keys: dict[str, str] | None = None
 
     @property
     def master_keys(self) -> dict[str, str]:
@@ -121,27 +121,25 @@ class FMGObject(FMGBaseObject, ABC):
         To be overridden by more complex API URLs in different classes
         """
         variables = re.findall(r"{(.*?)}", self._url)
-        if not self.fmg_scope:
-            if "scope" in variables:
-                raise FMGMissingScopeException(f"Missing scope for {self}")
+        if not self.fmg_scope and "scope" in variables:
+            raise FMGMissingScopeException(f"Missing scope for {self}")
         url = self._url
         for field in variables:
             if field == "scope":
                 url = url.replace(f"{{{field}}}", self.fmg_scope)
+            elif hasattr(self, field) and getattr(self, field) is not None:
+                url = url.replace(f"{{{field}}}", str(getattr(self, field)))
+            elif (
+                method in ("get", "set", "update", "delete", "clone")
+                and field in self.master_keys
+                and getattr(self, self.master_keys[field], None) is not None
+            ):  # certain methods require master key (like policyid)
+                url = url.replace(f"{{{field}}}", str(getattr(self, self.master_keys[field])))
+            # delete field from URL if no data found (can lead to errors)
+            elif method in ("get", "add", "set", "update") and url.endswith(f"{{{field}}}"):
+                url = url.replace(f"/{{{field}}}", "")
             else:
-                if hasattr(self, field) and getattr(self, field) is not None:
-                    url = url.replace(f"{{{field}}}", str(getattr(self, field)))
-                elif (
-                    method in ("get", "set", "update", "delete", "clone")
-                    and field in self.master_keys
-                    and getattr(self, self.master_keys[field], None) is not None
-                ):  # certain methods require master key (like policyid)
-                    url = url.replace(f"{{{field}}}", str(getattr(self, self.master_keys[field])))
-                # delete field from URL if no data found (can lead to errors)
-                elif method in ("get", "add", "set", "update") and url.endswith(f"{{{field}}}"):
-                    url = url.replace(f"/{{{field}}}", "")
-                else:
-                    raise FMGInvalidURL(f"Missing field '{field}' for ({self._url})")
+                raise FMGInvalidURL(f"Missing field '{field}' for ({self._url})")
         return url
 
     def add(self):
