@@ -164,7 +164,7 @@ for the schema-backed firewall objects:
 - `tests/lab/async/objects/test_async_firewall_extended.py`
 
 | Objects | Coverage |
-|---------|----------|
+| --- | --- |
 | ProxyAddress, VIP, IPPool | Add, read, update, refresh, set, delete, verify absence |
 | ProxyAddressGroup | Owned members, add/read, clone, membership update/set, delete |
 | IPPoolGroup | Owned CGN pools, add/read, exclusive-membership clone rejection, update/set, delete |
@@ -186,7 +186,8 @@ check that specific rejection and verify that no clone was created. FMG 7.6.7 it
 unverified. After authorizing their object writes, run the scenarios serially:
 
 ```powershell
-uv run pytest tests/lab/sync/objects/test_firewall_extended.py tests/lab/async/objects/test_async_firewall_extended.py --lab_config private/lab-config.yml -ra
+uv run pytest tests/lab/sync/objects/test_firewall_extended.py `
+  tests/lab/async/objects/test_async_firewall_extended.py --lab_config private/lab-config.yml -ra
 ```
 
 For collection without a lab connection, add `--collect-only` and use a nonexistent config path.

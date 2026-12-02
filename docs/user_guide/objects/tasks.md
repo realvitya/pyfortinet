@@ -1,4 +1,4 @@
-﻿# Tasks and installation
+# Tasks and installation
 
 Task creation, polling, and inspection are distinct steps. Use an open connection as described
 in the [object guide](index.md), and keep it open until an operation has finished.

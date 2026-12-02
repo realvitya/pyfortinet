@@ -42,6 +42,8 @@ When raising the minimum, update these together:
 - `requires-python`, the version classifiers, and Ruff's `target-version` in `pyproject.toml`
 - the `python-version` matrix in `.github/workflows/tests.yml`: remove the dropped version
 - the `uv.lock` file, regenerated with `uv lock`
+- holdbacks for the old minimum: `[tool.uv] constraint-dependencies` in `pyproject.toml` and the
+  relint revision in `.pre-commit-config.yaml` (see "Update dependencies" below)
 - the Python requirement in `README.md`, `docs/user_guide/installation.md`, and
   `docs/user_guide/quickstart.md`
 - any version notes in this guide
@@ -64,6 +66,40 @@ filelock 3.19.1 and 4.1.0. The lockfile now resolves a single version of each pa
 found none of its 66 alert ranges matching the Python 3.11 resolution, which was unchanged by the
 version bump. This describes that review's alerts, not a guarantee against other vulnerabilities.
 See the [repository Dependabot alerts](https://github.com/realvitya/pyfortinet/security/dependabot).
+
+### Update dependencies
+
+Locked packages use the newest release that installs on every supported Python version, from 3.11.0
+on, and on both Windows and Linux. Upgrade the lockfile and the environment together:
+
+```shell
+uv lock --upgrade
+uv sync --locked
+```
+
+If the newest release of a package excludes part of the supported range, uv can lock two versions
+of it and list `resolution-markers` at the top of `uv.lock`. Keep one version per package instead:
+add the package to `[tool.uv] constraint-dependencies` in `pyproject.toml`, with a comment naming
+the release and its Python requirement. For example, pymdown-extensions 13 requires Python 3.11.5
+or later, so the lockfile keeps 12.3. These constraints shape `uv.lock` only, not the published
+package metadata. Version caps in `[project]` dependencies, such as `pyresilience<0.6`, can also
+hold a package back; check the new release's changelog before raising a cap.
+
+Check that every locked package installs from wheels on both platforms. Only pytest-dependency,
+a pure-Python test plugin published as a source distribution, is exempt:
+
+```shell
+for platform in x86_64-pc-windows-msvc x86_64-manylinux_2_28; do
+  uv export --frozen --no-hashes --all-extras --all-groups --no-emit-project |
+    uv pip compile - --python-platform "$platform" --python-version 3.11 \
+      --only-binary :all: --no-binary pytest-dependency --quiet || echo "FAILED: $platform"
+done
+```
+
+Also update the hook revisions in `.pre-commit-config.yaml`. Keep the ruff `rev` equal to the ruff
+version in `uv.lock`, and keep each hook on a release that supports Python 3.11: relint stays on
+3.3.1 because relint 3.4 and later require Python 3.12. Then run the offline suite,
+`uv run invoke lint`, and `uv run invoke docs`.
 
 ## Verify changes
 

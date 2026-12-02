@@ -30,7 +30,7 @@ dependencies = [
     "requests>=2.33.0,<3",
     "ruamel.yaml~=0.18",
     "more-itertools",
-    "pyresilience>=0.4.1,<0.5",
+    "pyresilience>=0.4.1,<0.6",
 ]
 
 [project.optional-dependencies]
@@ -83,6 +83,14 @@ dev = [
     # optional dependencies
     "rich",
     "aiohttp",
+]
+
+[tool.uv]
+# Lock only (not published metadata): keep one version of each package that installs on every
+# supported Python, including 3.11.0. Remove an entry once the minimum Python covers its newer releases.
+constraint-dependencies = [
+    # pymdown-extensions 13 requires Python >=3.11.5 (docs tooling, via zensical and mkdocstrings).
+    "pymdown-extensions<13",
 ]
 
 [tool.flit.module]
@@ -150,4 +158,9 @@ convention = "google"
 [tool.pymarkdown]
 plugins.md013.line_length = 120
 plugins.md013.code_block_line_length = 120
+plugins.md013.tables = false  # table rows cannot wrap
 plugins.md046.enabled = false  # interfere with Note, Tip and similar boxes
+plugins.md051.ignore-pattern-regex = "^$"  # a bare "#" (top of page), as in the README snippet markers
+extensions.markdown-tables.enabled = true  # parse GFM tables as tables, not as long paragraph lines
+extensions.front-matter.enabled = true  # GitHub issue templates start with YAML front matter
+extensions.front-matter.allow_blank_lines = true

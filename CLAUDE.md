@@ -43,9 +43,14 @@ uv build                             # local package build (does not publish)
 - CI: `.github/workflows/tests.yml` runs `uv sync --locked` + `uv run pytest` on Python 3.11, 3.12, 3.13 and
   3.14, and both ruff commands above once, on pushes to `master` and on pull requests. It never runs `tests/lab`.
 - `pre-commit` (`uv run invoke lint`) also runs pymarkdown (MD line length 120), detect-secrets
-  and relint. Markdown files, including this one, must keep lines <= 120 characters.
+  and relint. Markdown files, including this one, must keep lines <= 120 characters (table rows are exempt).
 - Use `uv sync` (not `--locked`) only when intentionally changing dependencies, and commit
   `uv.lock`. Keep `[project.optional-dependencies].dev` and `[dependency-groups].dev` identical.
+- Dependency upgrades (`uv lock --upgrade`): every locked package must support Python 3.11.0 and install
+  from wheels on Windows and Linux, with one version per package (no `resolution-markers` in `uv.lock`).
+  Hold back releases that need a newer Python with `[tool.uv] constraint-dependencies` (now
+  `pymdown-extensions<13`); pre-commit hooks too (relint stays on 3.3.x). Procedure and platform check:
+  "Update dependencies" in `docs/developer_guide/index.md`.
 
 ### Live lab tests: never run without explicit permission
 
