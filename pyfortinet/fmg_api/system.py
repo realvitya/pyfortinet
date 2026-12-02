@@ -1,12 +1,11 @@
 """System objects"""
 
 from ipaddress import IPv4Interface
-from typing import Literal, Optional, List, Union
+from typing import Literal, Optional, Union
 
-from pydantic import Field, field_serializer, field_validator, AliasChoices
+from pydantic import AliasChoices, Field, field_serializer, field_validator
 
-from pyfortinet.fmg_api import FMGObject
-from pyfortinet.fmg_api import _system_interface
+from pyfortinet.fmg_api import FMGObject, _system_interface
 from pyfortinet.fmg_api.dvmdb import VDOM, Device
 
 ALLOW_ACCESS_TYPE = Literal[
@@ -134,7 +133,7 @@ class DeviceInterface(_system_interface.InterfaceFields, FMGObject):
     fmg_interface: Optional[str] = Field(None, exclude=True)
     # API fields
     alias: Optional[str] = None
-    allowaccess: Optional[Union[ALLOW_ACCESS_TYPE, List[ALLOW_ACCESS_TYPE]]] = None
+    allowaccess: Optional[Union[ALLOW_ACCESS_TYPE, list[ALLOW_ACCESS_TYPE]]] = None
     arpforward: Optional[ENABLE_DISABLE] = None
     bfd: Optional[INTERFACE_BFD_TYPE] = None
     broadcast_forward: Optional[ENABLE_DISABLE] = Field(
@@ -156,7 +155,7 @@ class DeviceInterface(_system_interface.InterfaceFields, FMGObject):
         serialization_alias="icmp-send-redirect",
     )
 
-    interface: Optional[Union["DeviceInterface", List["DeviceInterface"], Union[str, List[str]]]] = None
+    interface: Optional[Union["DeviceInterface", list["DeviceInterface"], Union[str, list[str]]]] = None
     ip: Optional[Union[str, list]] = None
     ipmac: Optional[ENABLE_DISABLE] = None
     lacp_ha_secondary: Optional[ENABLE_DISABLE] = Field(
@@ -170,7 +169,7 @@ class DeviceInterface(_system_interface.InterfaceFields, FMGObject):
     lacp_speed: Optional[LACP_SPEED_TYPE] = Field(
         None, validation_alias=AliasChoices("lacp-speed", "lacp_speed"), serialization_alias="lacp-speed"
     )
-    lldp_network_policy: Optional[Union[str, List[str]]] = Field(
+    lldp_network_policy: Optional[Union[str, list[str]]] = Field(
         None,
         validation_alias=AliasChoices("lldp-network-policy", "lldp_network_policy"),
         serialization_alias="lldp-network-policy",
@@ -187,7 +186,7 @@ class DeviceInterface(_system_interface.InterfaceFields, FMGObject):
     management_ip: Optional[Union[str, list]] = Field(
         None, validation_alias=AliasChoices("management-ip", "management_ip"), serialization_alias="management-ip"
     )
-    member: Optional[List[str]] = None
+    member: Optional[list[str]] = None
     mode: Optional[INTERFACE_MODE_TYPE] = None
     mtu: Optional[int] = None
     mtu_override: Optional[ENABLE_DISABLE] = Field(
@@ -214,7 +213,7 @@ class DeviceInterface(_system_interface.InterfaceFields, FMGObject):
         None, validation_alias=AliasChoices("tcp-mss", "tcp_mss"), serialization_alias="tcp-mss"
     )
     type: Optional[INTERFACE_TYPE_TYPE] = None
-    vdom: Optional[Union[Union[str, VDOM], List[Union[str, VDOM]]]] = None
+    vdom: Optional[Union[Union[str, VDOM], list[Union[str, VDOM]]]] = None
     vindex: Optional[int] = None
     vlan_protocol: Optional[INTERFACE_VLAN_PROTO_TYPE] = Field(
         None,
@@ -254,7 +253,7 @@ class DeviceInterface(_system_interface.InterfaceFields, FMGObject):
         return ENABLE_DISABLE.__dict__.get("__args__")[v] if isinstance(v, int) else v
 
     @field_validator("vdom", mode="before")
-    def validate_vdom(cls, vdom) -> Optional[List[str]]:
+    def validate_vdom(cls, vdom) -> Optional[list[str]]:
         if vdom is None:
             return vdom
         if isinstance(vdom, str):
@@ -294,7 +293,7 @@ class DeviceInterface(_system_interface.InterfaceFields, FMGObject):
         return cls.standardize_subnet(value)
 
     @field_validator("interface", mode="before")
-    def validate_interface(cls, v) -> List[str]:
+    def validate_interface(cls, v) -> list[str]:
         if v is None:
             return None
         if isinstance(v, str):
@@ -323,7 +322,7 @@ class DeviceZone(FMGObject):
     tagging: Optional[Union[str, list[str], list[_system_interface.InterfaceTagging]]] = None
     name: Optional[str] = None
     intrazone: Optional[PERMIT_DENY] = None
-    interface: Optional[List[Union[str, DeviceInterface]]] = None
+    interface: Optional[list[Union[str, DeviceInterface]]] = None
     description: Optional[str] = None
 
     def get_url(self, method="get") -> str:
@@ -338,7 +337,7 @@ class DeviceZone(FMGObject):
         return FMGObject.get_url(target, method)
 
     @field_validator("interface", mode="before")
-    def validate_interface(cls, v) -> List[str]:
+    def validate_interface(cls, v) -> list[str]:
         if v is None:
             return None
         if isinstance(v, str):
@@ -449,7 +448,7 @@ class SystemAdmin(FMGObject):
     device: Optional[str] = Field(None, exclude=True)
     admin: Optional[str] = Field(None, exclude=True)
     # API fields
-    accprofile: Optional[Union[str, List[str]]] = None
+    accprofile: Optional[Union[str, list[str]]] = None
     accprofile_override: Optional[ENABLE_DISABLE] = Field(
         None,
         validation_alias=AliasChoices("accprofile-override", "accprofile_override"),
@@ -472,18 +471,18 @@ class SystemAdmin(FMGObject):
         validation_alias=AliasChoices("force-password-change", "force_password_change"),
         serialization_alias="force-password-change",
     )
-    fortitoken: Optional[Union[str, List[str]]] = None  # TODO: implement FORTITOKEN model
+    fortitoken: Optional[Union[str, list[str]]] = None  # TODO: implement FORTITOKEN model
     guest_auth: Optional[ENABLE_DISABLE] = Field(
         None,
         validation_alias=AliasChoices("guest-auth", "guest_auth"),
         serialization_alias="guest-auth",
     )
-    guest_lang: Optional[Union[str, List[str]]] = Field(  # TODO: implement GUESTLANG model
+    guest_lang: Optional[Union[str, list[str]]] = Field(  # TODO: implement GUESTLANG model
         None,
         validation_alias=AliasChoices("guest-lang", "guest_lang"),
         serialization_alias="guest-lang",
     )
-    guest_usergroups: Optional[Union[str, List[str]]] = Field(  # TODO: implement GUEST_USERGROUPS
+    guest_usergroups: Optional[Union[str, list[str]]] = Field(  # TODO: implement GUEST_USERGROUPS
         None,
         validation_alias=AliasChoices("guest-usergroups", "guest_usergroups"),
         serialization_alias="guest-usergroups",
@@ -503,8 +502,8 @@ class SystemAdmin(FMGObject):
         validation_alias=AliasChoices("gui-ignore-release-overview-version", "gui_ignore_release_overview_version"),
         serialization_alias="gui-ignore-release-overview-version",
     )
-    history0: Optional[Union[str, List[str]]] = None
-    history1: Optional[Union[str, List[str]]] = None
+    history0: Optional[Union[str, list[str]]] = None
+    history1: Optional[Union[str, list[str]]] = None
     ip6_trusthost1: Optional[str] = Field(
         None,
         validation_alias=AliasChoices("ip6-trusthost1", "ip6_trusthost1"),
@@ -563,8 +562,8 @@ class SystemAdmin(FMGObject):
         repr=False,
         description="Admin user old password.",
     )
-    password: Optional[Union[str, List[str]]] = None
-    password_expire: Optional[Union[str, List[str]]] = Field(
+    password: Optional[Union[str, list[str]]] = None
+    password_expire: Optional[Union[str, list[str]]] = Field(
         None,
         validation_alias=AliasChoices("password-expire", "password_expire"),
         serialization_alias="password-expire",
@@ -574,7 +573,7 @@ class SystemAdmin(FMGObject):
         validation_alias=AliasChoices("peer-auth", "peer_auth"),
         serialization_alias="peer-auth",
     )
-    peer_group: Optional[Union[str, List[str]]] = Field(
+    peer_group: Optional[Union[str, list[str]]] = Field(
         None,
         validation_alias=AliasChoices("peer-group", "peer_group"),
         serialization_alias="peer-group",
@@ -589,13 +588,13 @@ class SystemAdmin(FMGObject):
         validation_alias=AliasChoices("remote-auth", "remote_auth"),
         serialization_alias="remote-auth",
     )
-    remote_group: Optional[Union[str, List[str]]] = Field(  # TODO: implement REMOTE_USERGROUP
+    remote_group: Optional[Union[str, list[str]]] = Field(  # TODO: implement REMOTE_USERGROUP
         None,
         validation_alias=AliasChoices("remote-group", "remote_group"),
         serialization_alias="remote-group",
     )
     schedule: Optional[str] = None  # might need some research if we could do validation
-    sms_custom_server: Optional[Union[str, List[str]]] = Field(
+    sms_custom_server: Optional[Union[str, list[str]]] = Field(
         None,
         validation_alias=AliasChoices("sms-custom-server", "sms_custom_server"),
         serialization_alias="sms-custom-server",
@@ -610,7 +609,7 @@ class SystemAdmin(FMGObject):
         validation_alias=AliasChoices("sms-server", "sms_server"),
         serialization_alias="sms-server",
     )
-    ssh_certificate: Optional[Union[str, List[str]]] = Field(  # TODO: implement SSH_CERTIFICATE model
+    ssh_certificate: Optional[Union[str, list[str]]] = Field(  # TODO: implement SSH_CERTIFICATE model
         None,
         validation_alias=AliasChoices("ssh-certificate", "ssh_certificate"),
         serialization_alias="ssh-certificate",
@@ -630,16 +629,16 @@ class SystemAdmin(FMGObject):
         validation_alias=AliasChoices("ssh-public-key3", "ssh_public_key3"),
         serialization_alias="ssh-public-key3",
     )
-    trusthost1: Optional[Union[str, List[str]]] = None
-    trusthost2: Optional[Union[str, List[str]]] = None
-    trusthost3: Optional[Union[str, List[str]]] = None
-    trusthost4: Optional[Union[str, List[str]]] = None
-    trusthost5: Optional[Union[str, List[str]]] = None
-    trusthost6: Optional[Union[str, List[str]]] = None
-    trusthost7: Optional[Union[str, List[str]]] = None
-    trusthost8: Optional[Union[str, List[str]]] = None
-    trusthost9: Optional[Union[str, List[str]]] = None
-    trusthost10: Optional[Union[str, List[str]]] = None
+    trusthost1: Optional[Union[str, list[str]]] = None
+    trusthost2: Optional[Union[str, list[str]]] = None
+    trusthost3: Optional[Union[str, list[str]]] = None
+    trusthost4: Optional[Union[str, list[str]]] = None
+    trusthost5: Optional[Union[str, list[str]]] = None
+    trusthost6: Optional[Union[str, list[str]]] = None
+    trusthost7: Optional[Union[str, list[str]]] = None
+    trusthost8: Optional[Union[str, list[str]]] = None
+    trusthost9: Optional[Union[str, list[str]]] = None
+    trusthost10: Optional[Union[str, list[str]]] = None
     two_factor: Optional[TWO_FACTOR] = Field(
         None,
         validation_alias=AliasChoices("two-factor", "two_factor"),
@@ -655,7 +654,7 @@ class SystemAdmin(FMGObject):
         validation_alias=AliasChoices("two-factor-notification", "two_factor_notification"),
         serialization_alias="two-factor-notification",
     )
-    vdom: Optional[Union[str, VDOM, List[Union[str, VDOM]]]] = None
+    vdom: Optional[Union[str, VDOM, list[Union[str, VDOM]]]] = None
     vdom_override: Optional[ENABLE_DISABLE] = Field(
         None,
         validation_alias=AliasChoices("vdom-override", "vdom_override"),

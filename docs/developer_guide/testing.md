@@ -141,6 +141,7 @@ the remaining resource URLs without printing raw transport exceptions. `lab.wait
 device deletion uses its command API and waits for completion. Workspace discard is an additional safeguard.
 
 The audit found these previous leak paths:
+<!-- pyml disable-num-lines 11 line-length-->
 
 | Tests                              | Previous risk                                                 | Organization now                            |
 |------------------------------------|---------------------------------------------------------------|---------------------------------------------|
@@ -196,7 +197,8 @@ check that specific rejection and verify that no clone was created. FMG 7.6.7 it
 unverified. After authorizing their object writes, run the scenarios serially:
 
 ```powershell
-uv run pytest tests/lab/sync/objects/test_firewall_extended.py tests/lab/async/objects/test_async_firewall_extended.py --lab_config private/lab-config.yml -ra
+uv run pytest tests/lab/sync/objects/test_firewall_extended.py `
+    tests/lab/async/objects/test_async_firewall_extended.py --lab_config private/lab-config.yml -ra
 ```
 
 For collection without a lab connection, add `--collect-only` and use a nonexistent config path.

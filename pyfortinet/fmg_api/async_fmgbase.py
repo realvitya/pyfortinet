@@ -2,16 +2,17 @@
 
 import asyncio
 import functools
-from inspect import isawaitable
 import logging
 import re
 import time
+from collections.abc import Coroutine
 from contextlib import asynccontextmanager, contextmanager
 from contextvars import ContextVar
 from copy import copy
-from random import randint
-from typing import Any, Callable, Optional, Union, List, Coroutine
 from dataclasses import dataclass
+from inspect import isawaitable
+from random import randint
+from typing import Any, Callable, Optional, Union
 
 from pyfortinet.fmg_api.fmgbase import FMGResponse
 
@@ -23,19 +24,19 @@ except ModuleNotFoundError:
 from pydantic import SecretStr
 
 from pyfortinet.exceptions import (
-    FMGException,
     FMGAuthenticationException,
-    FMGTokenException,
-    FMGLockNeededException,
+    FMGException,
     FMGLockException,
+    FMGLockNeededException,
     FMGObjectNotExistException,
+    FMGTokenException,
 )
 from pyfortinet.fmg_api import FMGObject
 from pyfortinet.fmg_api._requests import prepare_batch
 from pyfortinet.fmg_api._resilience import async_request_json, timeout_seconds
 from pyfortinet.fmg_api._responses import login_token, rpc_result, workspace_enabled, workspace_mode
-from pyfortinet.fmg_api.task import Task
 from pyfortinet.fmg_api._tasks import TERMINAL_TASK_STATES, task_from_response, task_id_from_response
+from pyfortinet.fmg_api.task import Task
 from pyfortinet.settings import FMGSettings
 
 logger = logging.getLogger(__name__)
@@ -105,10 +106,7 @@ def lock(func: Callable) -> Callable:
                     args = [kwargs.get("request")]
                     del kwargs["request"]
                 # ensure args[0] is a list of request dict or obj to support multiple request in one API call
-                if isinstance(args[0], list):
-                    args_to_check = args[0]
-                else:
-                    args_to_check = [args[0]]
+                args_to_check = args[0] if isinstance(args[0], list) else [args[0]]
                 for arg in args_to_check:
                     if isinstance(arg, dict):
                         url = arg.get("url")
@@ -328,9 +326,9 @@ class AsyncFMGBase:
             discard_on_error (bool): Discard changes when exception occurs (workspace mode)
         """
         try:
-            import aiohttp
-        except ModuleNotFoundError:
-            raise Exception("Please install aiohttp or pip install pyfortinet[async]!")
+            import aiohttp  # noqa: PLC0415 - optional async dependency
+        except ModuleNotFoundError as err:
+            raise Exception("Please install aiohttp or pip install pyfortinet[async]!") from err
         if not settings:
             settings = FMGSettings(**kwargs)
         self._settings = settings
@@ -423,6 +421,28 @@ class AsyncFMGBase:
             raise
         return self
 
+    async def _release_workspaces(self, discard_changes: bool) -> Optional[FMGException]:
+        """Commit (unless discarding) and unlock workspaces before logout.
+
+        Returns:
+            The first commit or unlock error, logged here and raised by ``close`` after logout.
+        """
+        workspace_error = None
+        if not (self.discard_on_close or discard_changes):
+            try:
+                responses = await self.lock.commit_changes()
+                if any(not response.success for response in responses):
+                    raise FMGLockException("Failed to commit workspace changes")
+            except FMGException as err:
+                workspace_error = err
+                logger.exception("Failed to commit workspace changes")
+        try:
+            await self.lock.unlock_adoms()
+        except FMGException as err:
+            workspace_error = workspace_error or err
+            logger.exception("Failed to unlock workspaces")
+        return workspace_error
+
     async def close(self, discard_changes: bool = False):
         """close connection"""
         session = self._session
@@ -437,19 +457,7 @@ class AsyncFMGBase:
                 "session": self._token.get_secret_value(),
             }
             if self.lock.locked_adoms or self.lock.uses_workspace:
-                if not (self.discard_on_close or discard_changes):
-                    try:
-                        responses = await self.lock.commit_changes()
-                        if any(not response.success for response in responses):
-                            raise FMGLockException("Failed to commit workspace changes")
-                    except FMGException as err:
-                        workspace_error = err
-                        logger.exception("Failed to commit workspace changes")
-                try:
-                    await self.lock.unlock_adoms()
-                except FMGException as err:
-                    workspace_error = workspace_error or err
-                    logger.exception("Failed to unlock workspaces")
+                workspace_error = await self._release_workspaces(discard_changes)
             payload = await async_request_json(session, self._settings, request, timeout=self._timeout_override.get())
             status = payload.get("result", [{}])[0].get("status", {})
             if status.get("code") != 0:
@@ -623,7 +631,7 @@ class AsyncFMGBase:
     @error_handling
     @auth_required
     @lock
-    async def add(self, request: Union[dict[str, Any], List[dict[str, Any]]]) -> AsyncFMGResponse:
+    async def add(self, request: Union[dict[str, Any], list[dict[str, Any]]]) -> AsyncFMGResponse:
         """Add operation
 
         Notes:
@@ -680,7 +688,7 @@ class AsyncFMGBase:
     @error_handling
     @auth_required
     @lock
-    async def update(self, request: Union[dict[str, Any], List[dict[str, Any]]]) -> AsyncFMGResponse:
+    async def update(self, request: Union[dict[str, Any], list[dict[str, Any]]]) -> AsyncFMGResponse:
         """Update operation
 
         Notes:
@@ -737,7 +745,7 @@ class AsyncFMGBase:
     @error_handling
     @auth_required
     @lock
-    async def set(self, request: Union[dict[str, Any], List[dict[str, Any]]]) -> AsyncFMGResponse:
+    async def set(self, request: Union[dict[str, Any], list[dict[str, Any]]]) -> AsyncFMGResponse:
         """Set operation
 
         Notes:
@@ -794,7 +802,7 @@ class AsyncFMGBase:
     @error_handling
     @auth_required
     @lock
-    async def delete(self, request: Union[dict[str, Any], List[dict[str, Any]]]) -> AsyncFMGResponse:
+    async def delete(self, request: Union[dict[str, Any], list[dict[str, Any]]]) -> AsyncFMGResponse:
         """Delete operation
 
         Notes:
@@ -866,7 +874,7 @@ class AsyncFMGBase:
     @auth_required
     @lock
     async def clone(
-        self, request: Union[dict[str, Any], List[dict[str, Any]]], create_task: bool = False
+        self, request: Union[dict[str, Any], list[dict[str, Any]]], create_task: bool = False
     ) -> AsyncFMGResponse:
         """Clone operation
 

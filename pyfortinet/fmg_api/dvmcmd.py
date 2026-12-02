@@ -1,12 +1,12 @@
 """Device Manager Command"""
 
-from typing import Literal, Union, List, Optional
+from typing import Literal, Optional, Union
 
-from pydantic import Field, model_validator, field_validator, AliasChoices
+from pydantic import AliasChoices, Field, field_validator, model_validator
 
-from pyfortinet.fmg_api import FMGExecObject, FMGObject
+from pyfortinet.fmg_api import FMGExecObject
 from pyfortinet.fmg_api.common import Scope
-from pyfortinet.fmg_api.dvmdb import Device, DEVICE_ACTION
+from pyfortinet.fmg_api.dvmdb import DEVICE_ACTION, Device
 
 FLAGS = Literal["none", "create_task", "nonblocking", "log_dev"]
 

@@ -1,10 +1,10 @@
 """Task"""
 
-from typing import Literal, Optional, Union, List
+from typing import Literal, Optional
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import field_validator
 
-from pyfortinet.fmg_api import FMGExecObject, FMGObject
+from pyfortinet.fmg_api import FMGObject
 
 
 class TaskLineHistory(FMGObject):
@@ -63,7 +63,7 @@ class TaskLine(FMGObject):
     detail: Optional[str] = None
     end_tm: Optional[int] = 0
     err: Optional[int] = 0
-    history: Optional[List[TaskLineHistory]]
+    history: Optional[list[TaskLineHistory]]
     ip: Optional[str] = None
     name: str
     oid: Optional[int] = 0
@@ -86,7 +86,7 @@ class Task(FMGObject):
     end_tm: Optional[int]
     flags: Optional[int]
     id: Optional[int]
-    line: Optional[List[TaskLine]]
+    line: Optional[list[TaskLine]]
     num_done: Optional[int] = 0
     num_err: Optional[int] = 0
     num_lines: Optional[int] = 0

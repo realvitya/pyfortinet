@@ -24,4 +24,3 @@ The explicit Global Database rule comes from these controlled checks, not from t
 failed metadata reads as disabled workspace. Failed ordinary ADOM discovery still raises
 `FMGLockException`. Other firmware versions have not been verified against a device. See Fortinet's
 [workspace configuration guide](https://docs.fortinet.com/document/fortimanager/7.4.3/administration-guide/908521/enable-workspace-mode).
-

@@ -1,12 +1,12 @@
 """Device DB objects"""
 
-from typing import Literal, Optional, List, Dict, Union
+from typing import Literal, Optional, Union
 
-from pydantic import Field, field_validator, AliasChoices, BaseModel
+from pydantic import AliasChoices, Field
 
+from pyfortinet.exceptions import FMGException
 from pyfortinet.fmg_api import FMGBaseObject, FMGObject
 from pyfortinet.fmg_api.common import Scope
-from pyfortinet.exceptions import FMGException
 
 ENABLE_DISABLE = Literal["disable", "enable"]
 
@@ -17,7 +17,7 @@ class PlatformMapping(FMGObject):
     interface: Optional[str] = Field(None, exclude=True)
     platform_mapping: Optional[str] = Field(None, exclude=True)
     # API fields
-    egress_shaping_profile: Optional[List[str]] = Field(  # TODO: implement ShapingProfile
+    egress_shaping_profile: Optional[list[str]] = Field(  # TODO: implement ShapingProfile
         None,
         validation_alias=AliasChoices("egress-shaping-profile", "egress_shaping_profile"),
         serialization_alias="egress-shaping-profile",
@@ -49,19 +49,22 @@ class PlatformMapping(FMGObject):
 
 
 class DynamicMapping(FMGObject):
-    _url = "/pm/config/{scope}/obj/dynamic/interface/{interface}/dynamic_mapping/{dynamic_mapping_name}/{dynamic_mapping_vdom}"
+    _url = (
+        "/pm/config/{scope}/obj/dynamic/interface/{interface}"
+        "/dynamic_mapping/{dynamic_mapping_name}/{dynamic_mapping_vdom}"
+    )
     _master_keys = {"oid": "oid"}
     # URL fields
     interface: Optional[str] = Field(None, exclude=True)
     dynamic_mapping_name: Optional[str] = Field(None, exclude=True)
     dynamic_mapping_vdom: Optional[str] = Field(None, exclude=True)
     # API fields
-    egress_shaping_profile: Optional[List[str]] = Field(  # TODO: implement ShapingProfile
+    egress_shaping_profile: Optional[list[str]] = Field(  # TODO: implement ShapingProfile
         None,
         validation_alias=AliasChoices("egress-shaping-profile", "egress_shaping_profile"),
         serialization_alias="egress-shaping-profile",
     )
-    ingress_shaping_profile: Optional[List[str]] = Field(  # TODO: implement ShapingProfile
+    ingress_shaping_profile: Optional[list[str]] = Field(  # TODO: implement ShapingProfile
         None,
         validation_alias=AliasChoices("ingress-shaping-profile", "ingress_shaping_profile"),
         serialization_alias="ingress-shaping-profile",
@@ -69,12 +72,12 @@ class DynamicMapping(FMGObject):
     intrazone_deny: Optional[ENABLE_DISABLE] = Field(
         None, validation_alias=AliasChoices("intrazone-deny", "intrazone_deny"), serialization_alias="intrazone-deny"
     )
-    local_intf: Optional[List[str]] = Field(
+    local_intf: Optional[list[str]] = Field(
         None, validation_alias=AliasChoices("local-intf", "local_intf"), serialization_alias="local-intf"
     )
     oid: Optional[int] = None
     # Mapping fields
-    mapping__scope: Optional[Union[Union[dict, Scope], List[Union[dict, Scope]]]] = Field(
+    mapping__scope: Optional[Union[Union[dict, Scope], list[Union[dict, Scope]]]] = Field(
         None, validation_alias=AliasChoices("_scope", "mapping__scope"), serialization_alias="_scope"
     )
 
@@ -138,26 +141,26 @@ class NormalizedInterface(FMGObject):
         validation_alias=AliasChoices("defmap-intrazone-deny", "defmap_intrazone_deny"),
         serialization_alias="defmap-intrazone-deny",
     )
-    defmap_zonemember: Optional[List[str]] = Field(
+    defmap_zonemember: Optional[list[str]] = Field(
         None,
         validation_alias=AliasChoices("defmap-zonemember", "defmap_zonemember"),
         serialization_alias="defmap-zonemember",
     )
     description: Optional[str] = None
-    dynamic_mapping: Optional[Union[List[DynamicMapping], DynamicMapping]] = None
-    egress_shaping_profile: Optional[List[str]] = Field(  # TODO: implement ShapingProfile
+    dynamic_mapping: Optional[Union[list[DynamicMapping], DynamicMapping]] = None
+    egress_shaping_profile: Optional[list[str]] = Field(  # TODO: implement ShapingProfile
         None,
         validation_alias=AliasChoices("egress-shaping-profile", "egress_shaping_profile"),
         serialization_alias="egress-shaping-profile",
     )
-    ingress_shaping_profile: Optional[List[str]] = Field(  # TODO: implement ShapingProfile
+    ingress_shaping_profile: Optional[list[str]] = Field(  # TODO: implement ShapingProfile
         None,
         validation_alias=AliasChoices("ingress-shaping-profile", "ingress_shaping_profile"),
         serialization_alias="ingress-shaping-profile",
     )
     name: Optional[str] = None
     oid: Optional[int] = None
-    platform_mapping: Optional[List[Union[str, PlatformMapping]]] = None
+    platform_mapping: Optional[list[Union[str, PlatformMapping]]] = None
     single_intf: Optional[ENABLE_DISABLE] = Field(
         None, validation_alias=AliasChoices("single-intf", "single_intf"), serialization_alias="single-intf"
     )
