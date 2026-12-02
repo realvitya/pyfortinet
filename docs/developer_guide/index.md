@@ -32,13 +32,15 @@ Follow the existing module structure and keep synchronous and asynchronous behav
 pyfortinet supports the CPython branches that still receive upstream bug or security fixes.
 The minimum is **Python 3.11**, the oldest maintained branch as of December 2026: Python 3.9
 reached end of life on 2025-10-31 and Python 3.10 on 2026-10-01. Python 3.11 is scheduled to
-reach end of life on 2027-10-01; raise the minimum after that date. The offline suite has been
-run on Python 3.11, 3.13, and 3.14. See the
+reach end of life on 2027-10-01; raise the minimum after that date. The `Tests` workflow
+(`.github/workflows/tests.yml`) runs the offline suite on every supported version, currently
+Python 3.11, 3.12, 3.13, and 3.14. See the
 [Python release status](https://devguide.python.org/versions/) page.
 
 When raising the minimum, update these together:
 
 - `requires-python`, the version classifiers, and Ruff's `target-version` in `pyproject.toml`
+- the `python-version` matrix in `.github/workflows/tests.yml`: remove the dropped version
 - the `uv.lock` file, regenerated with `uv lock`
 - the Python requirement in `README.md`, `docs/user_guide/installation.md`, and
   `docs/user_guide/quickstart.md`
@@ -51,6 +53,10 @@ and the newest supported version without changing the project environment:
 uv run --isolated --python 3.11 pytest
 uv run --isolated --python 3.14 pytest
 ```
+
+When a new CPython version is released, add it to the workflow matrix together with its version
+classifier. `tests/unit/common/test_tests_workflow.py` fails if the matrix, the classifiers, and the
+`requires-python` minimum disagree.
 
 Dropping Python 3.9 and 3.10 removed the interpreter-specific dependency holdbacks recorded in the
 November 2026 Dependabot review, such as Requests 2.32.5, aiohttp 3.13.5, urllib3 2.6.3, and
@@ -76,6 +82,11 @@ Check changed Python files with `uv run ruff check <files>` and
 Default `uv run pytest` and `uv run invoke test` select offline checks. Selecting `tests`
 explicitly also includes live tests. Read the [testing guide](testing.md) and
 [lab setup guide](lab_setup.md) before an authorized live run.
+
+On pushes to `master` and on pull requests, the `Tests` workflow runs `uv sync --locked` and
+`uv run pytest` on each supported Python version, and runs `uv run ruff check pyfortinet tests`
+and `uv run ruff format --check pyfortinet tests` once. It never runs the live tests. A newer push to
+a pull request cancels its superseded run.
 
 ## Preview and build documentation
 

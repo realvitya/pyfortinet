@@ -12,7 +12,9 @@ asynchronous client (`AsyncFMG`, on optional `aiohttp`) with the same object API
 
 - Package: `pyfortinet` (Flit build, MIT, version in `pyfortinet/__init__.py`), published on PyPI.
 - Python: **3.11 minimum**, the oldest maintained CPython branch (end of life 2027-10-01). Policy and the
-  checklist for raising it: "Supported Python versions" in `docs/developer_guide/index.md`.
+  checklist for raising it: "Supported Python versions" in `docs/developer_guide/index.md`. CI tests
+  3.11-3.14; when the minimum is raised or a new CPython is added, update the `python-version` matrix in
+  `.github/workflows/tests.yml` with `requires-python` and the classifiers (`test_tests_workflow.py` checks).
 - Docs site: <https://realvitya.github.io/pyfortinet/> (sources in `docs/`, built with Zensical).
 - Default branch: `master`.
 
@@ -38,6 +40,8 @@ uv build                             # local package build (does not publish)
 
 - `ruff check` and `ruff format --check` are clean across `pyfortinet` and `tests`; keep them clean.
   The ruff hook `rev` in `.pre-commit-config.yaml` matches the ruff version in `uv.lock`; bump them together.
+- CI: `.github/workflows/tests.yml` runs `uv sync --locked` + `uv run pytest` on Python 3.11, 3.12, 3.13 and
+  3.14, and both ruff commands above once, on pushes to `master` and on pull requests. It never runs `tests/lab`.
 - `pre-commit` (`uv run invoke lint`) also runs pymarkdown (MD line length 120), detect-secrets
   and relint. Markdown files, including this one, must keep lines <= 120 characters.
 - Use `uv sync` (not `--locked`) only when intentionally changing dependencies, and commit
@@ -176,7 +180,7 @@ pyfortinet/
 - README intro between the `--8<--` markers is included into `docs/index.md`.
 - When public behavior changes, update docstrings, user guide examples and developer notes together.
 - Docs deploy to GitHub Pages from `master` via `.github/workflows/deploy-docs.yml`; PyPI publishing is a
-  manual workflow. Do not trigger either.
+  manual workflow. Do not trigger either. `.github/workflows/tests.yml` only tests and lints (see Commands).
 
 ## Roadmap
 
