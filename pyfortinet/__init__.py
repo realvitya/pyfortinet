@@ -1,6 +1,6 @@
 """Fortinet Python library"""
 
-__version__ = "0.0.2"
+__version__ = "0.1.0-pre1"
 
 from pyfortinet.fmg_api.async_fmg import AsyncFMG
 from pyfortinet.fmg_api.async_fmgbase import AsyncFMGBase, AsyncFMGResponse
