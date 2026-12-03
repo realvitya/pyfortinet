@@ -1,0 +1,205 @@
+{
+  "description": "Profile-reference excerpt from FMG 7.6.7 Configuration Database v7.4, pm.config.firewall.policy.",
+  "properties": {
+    "application-list": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "Name of an existing Application list."
+    },
+    "av-profile": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "Name of an existing Antivirus profile."
+    },
+    "casb-profile": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "Name of an existing CASB profile."
+    },
+    "diameter-filter-profile": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "Name of an existing Diameter filter profile."
+    },
+    "dlp-profile": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "Name of an existing DLP profile."
+    },
+    "dnsfilter-profile": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "Name of an existing DNS filter profile."
+    },
+    "emailfilter-profile": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "Name of an existing email filter profile."
+    },
+    "file-filter-profile": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "Name of an existing file-filter profile."
+    },
+    "gtp-profile": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "GTP profile."
+    },
+    "icap-profile": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "Name of an existing ICAP profile."
+    },
+    "ips-sensor": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "Name of an existing IPS sensor."
+    },
+    "ips-voip-filter": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "Name of an existing VoIP (ips) profile."
+    },
+    "pfcp-profile": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "PFCP profile."
+    },
+    "profile-group": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "Name of profile group."
+    },
+    "profile-protocol-options": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "Name of an existing Protocol options profile."
+    },
+    "sctp-filter-profile": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "Name of an existing SCTP filter profile."
+    },
+    "ssh-filter-profile": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "Name of an existing SSH filter profile."
+    },
+    "ssl-ssh-profile": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "Name of an existing SSL SSH profile."
+    },
+    "videofilter-profile": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "Name of an existing VideoFilter profile."
+    },
+    "virtual-patch-profile": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "Name of an existing virtual-patch profile."
+    },
+    "voip-profile": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "Name of an existing VoIP (voipd) profile."
+    },
+    "waf-profile": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "Name of an existing Web application firewall profile."
+    },
+    "wanopt-profile": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "WAN optimization profile."
+    },
+    "webfilter-profile": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "Name of an existing Web filter profile."
+    },
+    "webproxy-profile": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "datasource"
+      },
+      "description": "Webproxy profile name."
+    }
+  }
+}
