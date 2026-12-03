@@ -96,7 +96,7 @@ LinterType = Literal[
     "end-of-file-fixer",
     "check-yaml",
     "check-toml",
-    "ruff",
+    "ruff-check",
     "ruff-format",
     "detect-secrets",
     "pymarkdown",
@@ -115,4 +115,5 @@ def lint(cmd, test="all", all_files=False):
     if "all" in test:
         cmd.run(f"pre-commit run{' --all-files' if all_files else ''}")
     else:
-        cmd.run(f"pre-commit run{' --all-files' if all_files else ''} {test}")
+        hook = "ruff-check" if test == "ruff" else test  # keep the old selector working after the hook rename
+        cmd.run(f"pre-commit run{' --all-files' if all_files else ''} {hook}")
